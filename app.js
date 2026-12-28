@@ -129,9 +129,15 @@
   const prodModalImg = document.getElementById('prodModalImg');
   const prodModalBadges = document.getElementById('prodModalBadges');
   const prodModalTitle = document.getElementById('prodModalTitle');
+  const prodModalSizes = document.getElementById('prodModalSizes');
   const prodModalPrice = document.getElementById('prodModalPrice');
   const prodModalDesc = document.getElementById('prodModalDesc');
   const prodModalWa = document.getElementById('prodModalWa');
+
+  const sizeModal = document.getElementById('sizeModal');
+  const sizeModalTitle = document.getElementById('sizeModalTitle');
+  const sizeModalDesc = document.getElementById('sizeModalDesc');
+  const sizeModalImg = document.getElementById('sizeModalImg');
 
   function openModal(modal) {
     if (!modal) return;
@@ -140,14 +146,14 @@
   }
 
   function closeAllModals() {
-    [qrModal, prodModal].forEach((m) => {
+    [qrModal, prodModal, sizeModal].forEach((m) => {
       if (m) m.hidden = true;
     });
     document.body.style.overflow = '';
   }
 
   document.querySelectorAll('[data-close-modal]').forEach((btn) => btn.addEventListener('click', closeAllModals));
-  [qrModal, prodModal].forEach((modal) => {
+  [qrModal, prodModal, sizeModal].forEach((modal) => {
     if (!modal) return;
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeAllModals();
@@ -220,6 +226,35 @@
       });
     });
 
+    // Per-Category Size Guide Bar
+    const sizeBar = document.getElementById('categorySizeBar');
+    if (sizeBar) {
+      const catInfo = catMap[activeCategory];
+      if (activeCategory === 'all') {
+        sizeBar.hidden = false;
+        sizeBar.innerHTML = `<div class="cat-size-text"><strong>Panduan Size Resmi</strong>Tap kategori untuk melihat info ukuran tiap lini produk.</div><button type="button" class="cat-size-btn" id="btnOpenDefaultSize">Size Chart</button>`;
+        sizeBar.querySelector('#btnOpenDefaultSize')?.addEventListener('click', () => {
+          trackEvent('click', 'size-chart:atasan');
+          if (sizeModalTitle) sizeModalTitle.textContent = 'Panduan Ukuran Atasan (S • M • L)';
+          if (sizeModalDesc) sizeModalDesc.textContent = 'Acuan resmi Meica Tartan Shirt: S (LD 100 cm), M (LD 110 cm), L (LD 120 cm), P. Baju 70 cm, toleransi 1–2 cm.';
+          if (sizeModalImg) sizeModalImg.src = './assets/sizechart-atasan.jpg';
+          openModal(sizeModal);
+        });
+      } else if (catInfo && (catInfo.sizeInfo || catInfo.sizeChartImage)) {
+        sizeBar.hidden = false;
+        sizeBar.innerHTML = `<div class="cat-size-text"><strong>Info Size • ${esc(catInfo.name)}</strong>${esc(catInfo.sizeInfo || 'Tanyakan detail ukuran ke Minki sebelum mampir.')}</div>${catInfo.sizeChartImage ? `<button type="button" class="cat-size-btn" id="btnOpenCatSize">Lihat Chart</button>` : ''}`;
+        sizeBar.querySelector('#btnOpenCatSize')?.addEventListener('click', () => {
+          trackEvent('click', `size-chart:${catInfo.id}`);
+          if (sizeModalTitle) sizeModalTitle.textContent = `Size Chart • ${catInfo.name}`;
+          if (sizeModalDesc) sizeModalDesc.textContent = catInfo.sizeInfo || '';
+          if (sizeModalImg) sizeModalImg.src = catInfo.sizeChartImage;
+          openModal(sizeModal);
+        });
+      } else {
+        sizeBar.hidden = true;
+      }
+    }
+
     const filtered = activeCategory === 'all'
       ? products
       : products.filter((p) => p.category === activeCategory);
@@ -276,6 +311,14 @@
           ].filter(Boolean).join('');
         }
         if (prodModalTitle) prodModalTitle.textContent = prod.name;
+        if (prodModalSizes) {
+          if (prod.sizes) {
+            prodModalSizes.textContent = `Size: ${prod.sizes}`;
+            prodModalSizes.hidden = false;
+          } else {
+            prodModalSizes.hidden = true;
+          }
+        }
         if (prodModalPrice) {
           if (prod.price) {
             prodModalPrice.textContent = prod.price;

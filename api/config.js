@@ -108,6 +108,8 @@ function sanitizeConfig(input, fallback) {
             id: cleanSlug(cat.id || cat.name, `cat-${idx + 1}`),
             name: String(cat.name || `Kategori ${idx + 1}`).slice(0, 40),
             desc: String(cat.desc || '').slice(0, 80),
+            sizeInfo: String(cat.sizeInfo || '').slice(0, 240),
+            sizeChartImage: String(cat.sizeChartImage || '').slice(0, 500),
             active: cat.active !== false,
           }))
         : fallback.catalog.categories,
@@ -119,6 +121,7 @@ function sanitizeConfig(input, fallback) {
             name: String(prod.name || `Koleksi ${idx + 1}`).slice(0, 80),
             tag: String(prod.tag || '').slice(0, 28),
             status: String(prod.status || 'Cek Stok Gerai').slice(0, 28),
+            sizes: String(prod.sizes || '').slice(0, 80),
             price: String(prod.price || '').slice(0, 32),
             summary: String(prod.summary || '').slice(0, 280),
             image: String(prod.image || '').slice(0, 500),

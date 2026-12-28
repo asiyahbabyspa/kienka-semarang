@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T08:30:00.000Z",
+  "updatedAt": "2026-12-28T11:45:00.000Z",
   "profile": {
     "badge": "OFFICIAL STORE SEMARANG",
     "titleMain": "Kienka Store",
@@ -156,15 +156,64 @@
     "enabled": true,
     "eyebrow": "PILIHAN KATALOG PRODUK",
     "heading": "Jelajahi Kategori & Koleksi Kienka",
-    "note": "Stok warna & ukuran di rak diperbarui setiap pagi. Tap produk untuk cek ketersediaan atau titip keep di Gerai Thamrin 57.",
+    "note": "Stok warna & ukuran di rak diperbarui setiap pagi. Tap produk untuk melihat info size, tanya stok, atau titip keep di Gerai Thamrin 57.",
     "categories": [
-      { "id": "atasan", "name": "Atasan", "desc": "Shirt, Blouse & Tunic", "active": true },
-      { "id": "bawahan", "name": "Bawahan", "desc": "Barrel, Loose & Flared Pants", "active": true },
-      { "id": "dress-sarimbit", "name": "Dress & Sarimbit", "desc": "Dress Printed & Family Set", "active": true },
-      { "id": "outer-activewear", "name": "Outer & Activewear", "desc": "Vest, Jacket & Sportwear", "active": true },
-      { "id": "tas-studio", "name": "Tas Kienka Studio", "desc": "Shoulder, Sling & Tote Bag", "active": true },
-      { "id": "sepatu-studio", "name": "Sepatu Kienka Studio", "desc": "Flat Shoes Nyaman", "active": true },
-      { "id": "hijab-ibadah", "name": "Hijab & Prayer Set", "desc": "Hijab Paris, Mukena & Sarung", "active": true }
+      {
+        "id": "atasan",
+        "name": "Atasan",
+        "desc": "Shirt, Blouse & Tunic",
+        "sizeInfo": "S (LD 100 cm) • M (LD 110 cm) • L (LD 120 cm) • P. Baju ~70 cm (acuan Meica Tartan Shirt, toleransi 1–2 cm).",
+        "sizeChartImage": "./assets/sizechart-atasan.jpg",
+        "active": true
+      },
+      {
+        "id": "bawahan",
+        "name": "Bawahan",
+        "desc": "Barrel, Loose & Flared Pants",
+        "sizeInfo": "Pinggang nyaman & potongan longgar. Cek lingkar pinggang, paha & panjang celana tiap model langsung ke Minki.",
+        "sizeChartImage": "",
+        "active": true
+      },
+      {
+        "id": "dress-sarimbit",
+        "name": "Dress & Sarimbit",
+        "desc": "Dress Printed & Family Set",
+        "sizeInfo": "Tersedia pilihan size dewasa & keluarga (sesuai seri). Konfirmasi detail LD & panjang gamis ke Minki.",
+        "sizeChartImage": "",
+        "active": true
+      },
+      {
+        "id": "outer-activewear",
+        "name": "Outer & Activewear",
+        "desc": "Vest, Jacket & Sportwear",
+        "sizeInfo": "Potongan nyaman untuk gerak aktif & layering harian. Tanyakan ukuran & warna ready di rak pagi ini.",
+        "sizeChartImage": "",
+        "active": true
+      },
+      {
+        "id": "tas-studio",
+        "name": "Tas Kienka Studio",
+        "desc": "Shoulder, Sling & Tote Bag",
+        "sizeInfo": "Dimensi & muatan tas berbeda tiap model (shoulder / sling / tote). Chat Minki untuk foto detail isi tas.",
+        "sizeChartImage": "",
+        "active": true
+      },
+      {
+        "id": "sepatu-studio",
+        "name": "Sepatu Kienka Studio",
+        "desc": "Flat Shoes Nyaman",
+        "sizeInfo": "Ukur panjang telapak kaki (cm) lalu konfirmasi ketersediaan nomor sepatu ke Minki sebelum mampir.",
+        "sizeChartImage": "",
+        "active": true
+      },
+      {
+        "id": "hijab-ibadah",
+        "name": "Hijab & Prayer Set",
+        "desc": "Hijab Paris, Mukena & Sarung",
+        "sizeInfo": "Ukuran standar hijab segi empat & set perlengkapan ibadah. Cek pilihan warna ready hari ini via WA.",
+        "sizeChartImage": "",
+        "active": true
+      }
     ],
     "products": [
       {
@@ -174,8 +223,9 @@
         "name": "Meica Tartan Shirt",
         "tag": "Best Seller",
         "status": "Cek Stok Gerai",
+        "sizes": "S (LD 100) • M (LD 110) • L (LD 120)",
         "price": "",
-        "summary": "Kemeja motif tartan berpadu detail bordir floral yang rapi dan sopan — adem dipakai seharian ke kantor maupun acara santai.",
+        "summary": "Kemeja motif tartan berpadu detail bordir floral berbahan New Cotton Plain Printed (P. baju 70 cm, P. tangan 50 cm, berat 216 gr). Toleransi ukuran 1–2 cm.",
         "image": "./assets/prod-meica-tartan.jpg",
         "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok warna & size Meica Tartan Shirt yang ready di Gerai Thamrin 57 hari ini ya Kak."
       },
@@ -186,6 +236,7 @@
         "name": "Hyeri Zipper Stripe Shirt",
         "tag": "Favorit",
         "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
         "price": "",
         "summary": "Atasan stripe oversize dengan aksen resleting depan dan bordir halus — potongan longgar yang jatuh rapi tanpa terasa ketat.",
         "image": "./assets/prod-hyeri-zipper.jpg",
@@ -198,6 +249,7 @@
         "name": "Levisa Ruffle Embroidery",
         "tag": "New Arrival",
         "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
         "price": "",
         "summary": "Kemeja garis vertikal dengan taburan bordir bunga manis — mudah dipadukan dengan celana kantor maupun rok polos.",
         "image": "./assets/prod-levisa-ruffle.jpg",
@@ -210,10 +262,24 @@
         "name": "Cesya Daily Shirt",
         "tag": "Daily Chic",
         "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
         "price": "",
         "summary": "Atasan lengan panjang printed yang lembut dan ringan untuk tampilan santai rapi bersama keluarga atau arisan.",
         "image": "./assets/prod-cesya-daily.jpg",
         "waMessage": "Halo Minki Kienka Semarang! Saya tertarik dengan Cesya Daily Shirt, boleh cek warna & size yang ready di gerai hari ini Kak?"
+      },
+      {
+        "id": "sera-stripe-longsleeve",
+        "active": true,
+        "category": "atasan",
+        "name": "Sera Stripe Longsleeve",
+        "tag": "Smart Casual",
+        "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
+        "price": "",
+        "summary": "Atasan motif garis klasik dengan bahan nyaman dan tidak menerawang — favorit untuk gaya harian praktis.",
+        "image": "./assets/prod-sera-stripe.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok warna & size Sera Stripe Longsleeve yang ready di gerai hari ini ya Kak."
       },
       {
         "id": "luna-barrel-milktea",
@@ -222,6 +288,7 @@
         "name": "Luna Barrel Pants — Milk Tea",
         "tag": "Best Seller",
         "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
         "price": "",
         "summary": "Celana panjang super soft potongan barrel yang memberi siluet jenjang dan sangat nyaman dicoba langsung di fitting room.",
         "image": "./assets/prod-luna-milktea.jpg",
@@ -234,10 +301,76 @@
         "name": "Luna Barrel Pants — Espresso",
         "tag": "Office Look",
         "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
         "price": "",
         "summary": "Warna cokelat espresso yang elegan dan mudah dipadukan untuk kerja maupun hangout — cek jatuhnya langsung di gerai.",
         "image": "./assets/prod-luna-espresso.jpg",
         "waMessage": "Halo Minki Kienka Semarang! Apakah Luna Barrel Pants warna Espresso ready hari ini di gerai? Boleh info sizenya Kak."
+      },
+      {
+        "id": "aiko-pants",
+        "active": true,
+        "category": "bawahan",
+        "name": "Aiko Loose Pants",
+        "tag": "Office Look",
+        "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
+        "price": "",
+        "summary": "Celana panjang kantor potongan loose yang rapi, jatuh lembut, dan tidak sempit saat duduk seharian.",
+        "image": "./assets/prod-aiko-pants.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh cek stok warna & size Aiko Loose Pants yang ready di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "ansaira-family-set",
+        "active": true,
+        "category": "dress-sarimbit",
+        "name": "Ansaira Family Set",
+        "tag": "Sarimbit",
+        "status": "Cek Stok Gerai",
+        "sizes": "Dewasa & Keluarga — Cek via WA",
+        "price": "",
+        "summary": "Koleksi sarimbit keluarga berbahan soft silk lembut untuk momen istimewa dan silaturahmi keluarga.",
+        "image": "./assets/prod-ansaira-family.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh info ketersediaan stok & size Ansaira Family Set di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "lumira-family-set",
+        "active": true,
+        "category": "dress-sarimbit",
+        "name": "Lumira Family Set",
+        "tag": "Family Set",
+        "status": "Cek Stok Gerai",
+        "sizes": "Dewasa & Keluarga — Cek via WA",
+        "price": "",
+        "summary": "Pilihan set busana serasi keluarga dengan nuansa lembut dan rapi untuk acara resmi maupun hari raya.",
+        "image": "./assets/prod-lumira-family.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Saya tertarik dengan Lumira Family Set, boleh cek stok & sizenya hari ini Kak?"
+      },
+      {
+        "id": "maysoora-couple-set",
+        "active": true,
+        "category": "dress-sarimbit",
+        "name": "Maysoora Couple Set",
+        "tag": "Couple",
+        "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Couple via WA",
+        "price": "",
+        "summary": "Koleksi couple serasi yang anggun dan nyaman dipakai berpasangan pada acara keluarga maupun pesta.",
+        "image": "./assets/prod-maysoora-couple.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Apakah Maysoora Couple Set ready di Gerai Thamrin 57 hari ini? Boleh info pilihan sizenya Kak."
+      },
+      {
+        "id": "naomi-activewear",
+        "active": true,
+        "category": "outer-activewear",
+        "name": "Naomi Activewear",
+        "tag": "Sportwear",
+        "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
+        "price": "",
+        "summary": "Atasan olahraga muslimah berbahan ringan & nyaman menyerap keringat untuk aktivitas jalan pagi, senam, maupun traveling.",
+        "image": "./assets/prod-naomi-activewear.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh cek stok warna & size Naomi Activewear di Gerai Thamrin 57 hari ini Kak?"
       },
       {
         "id": "outer-knit-daily",
@@ -246,22 +379,63 @@
         "name": "Outer Jacket & Knitwear Set",
         "tag": "Rekomendasi",
         "status": "Cek Stok Gerai",
+        "sizes": "Cek Size Ready via WA",
         "price": "",
         "summary": "Pilihan outer, jaket kasual, dan knitwear warna earth-tone yang hangat dan rapi untuk agenda perjalanan maupun kantor.",
         "image": "./assets/prod-outer-knit.jpg",
         "waMessage": "Halo Minki Kienka Semarang! Boleh info pilihan Outer Jacket & Knitwear yang ready di Gerai Thamrin 57 hari ini Kak?"
       },
       {
-        "id": "sera-stripe-longsleeve",
+        "id": "keira-bag",
         "active": true,
-        "category": "atasan",
-        "name": "Sera Stripe Longsleeve",
-        "tag": "Smart Casual",
+        "category": "tas-studio",
+        "name": "Kienka Studio — Keira Bag",
+        "tag": "Tote Bag",
         "status": "Cek Stok Gerai",
+        "sizes": "Dimensi Detail via WA",
         "price": "",
-        "summary": "Atasan motif garis klasik dengan bahan nyaman dan tidak menerawang — favorit untuk gaya harian praktis.",
-        "image": "./assets/prod-sera-stripe.jpg",
-        "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok warna & size Sera Stripe Longsleeve yang ready di gerai hari ini ya Kak."
+        "summary": "Tote bag elegan dari lini Kienka Studio yang lega untuk kebutuhan kerja maupun aktivitas harian.",
+        "image": "./assets/prod-keira-bag.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Apakah Kienka Studio Keira Bag tersedia di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "zafira-bag",
+        "active": true,
+        "category": "tas-studio",
+        "name": "Kienka Studio — Zafira Bag",
+        "tag": "New Arrival",
+        "status": "Cek Stok Gerai",
+        "sizes": "Dimensi Detail via WA",
+        "price": "",
+        "summary": "Tas bahu & selempang berdesain timeless dari Kienka Studio untuk melengkapi tampilan rapi seharian.",
+        "image": "./assets/prod-zafira-bag.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh cek stok warna Kienka Studio Zafira Bag di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "elora-bag",
+        "active": true,
+        "category": "tas-studio",
+        "name": "Kienka Studio — Elora Bag",
+        "tag": "New Arrival",
+        "status": "Cek Stok Gerai",
+        "sizes": "Dimensi Detail via WA",
+        "price": "",
+        "summary": "Tas minimalis manis dari Kienka Studio yang ringan dan serasi dipadukan dengan outfit pastel maupun netral.",
+        "image": "./assets/prod-elora-bag.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Apakah Kienka Studio Elora Bag ready di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "gea-plain-hijab",
+        "active": true,
+        "category": "hijab-ibadah",
+        "name": "Gea Plain Hijab",
+        "tag": "Paris Premium",
+        "status": "Cek Stok Gerai",
+        "sizes": "All Size Segi Empat",
+        "price": "",
+        "summary": "Hijab polos Paris Premium yang ringan, mudah dibentuk tegak di dahi, dan nyaman dipakai seharian.",
+        "image": "./assets/prod-gea-hijab.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh info pilihan warna Gea Plain Hijab yang ready di Gerai Thamrin 57 hari ini Kak?"
       }
     ]
   },

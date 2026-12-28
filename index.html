@@ -101,6 +101,9 @@
         <!-- Interactive Category Filter Pills -->
         <div class="cat-pills" id="categoryPills" role="tablist" aria-label="Filter kategori produk"></div>
 
+        <!-- Per-Category Size Guide Bar -->
+        <div class="cat-size-bar" id="categorySizeBar" hidden></div>
+
         <!-- Product Grid -->
         <div class="catalog-grid" id="catalogGrid"></div>
       </section>
@@ -212,11 +215,25 @@
       </div>
       <div class="prod-modal-badges" id="prodModalBadges"></div>
       <h3 id="prodModalTitle">Koleksi Kienka Semarang</h3>
+      <p class="prod-modal-sizes" id="prodModalSizes" hidden></p>
       <p class="prod-modal-price" id="prodModalPrice" hidden></p>
       <p class="modal-desc" id="prodModalDesc"></p>
       <a class="modal-cta-berry" id="prodModalWa" data-track="product-wa" href="https://wa.me/6285117317117" target="_blank" rel="noopener noreferrer">
         Tanya Stok &amp; Keep via WA &#8599;
       </a>
+    </div>
+  </div>
+
+  <!-- Size Chart Modal -->
+  <div class="modal-backdrop" id="sizeModal" hidden role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle">
+    <div class="modal-box size-modal-box">
+      <button type="button" class="modal-close" data-close-modal aria-label="Tutup">&times;</button>
+      <span class="kicker-tag tag-sky">PANDUAN UKURAN RESMI</span>
+      <h3 id="sizeModalTitle">Size Chart Kategori</h3>
+      <p class="modal-desc" id="sizeModalDesc"></p>
+      <div class="size-modal-img-wrap">
+        <img id="sizeModalImg" src="" alt="Size Chart Resmi Kienka" />
+      </div>
     </div>
   </div>
 

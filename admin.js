@@ -714,15 +714,21 @@
         </div>
 
         <div class="topics-box">
-          <strong style="font-size:12.5px;display:block;margin-bottom:8px">Daftar Kategori Produk (Tab Filter di Halaman Publik)</strong>
+          <strong style="font-size:12.5px;display:block;margin-bottom:8px">Daftar Kategori Produk &amp; Info Size (Tab Filter di Halaman Publik)</strong>
           ${categories.map((c, ci) => `
-            <div class="topic-row js-cat-row" data-cidx="${ci}" style="grid-template-columns:180px 1fr auto auto auto auto">
-              <input type="text" data-cf="name" value="${esc(c.name)}" placeholder="Nama kategori" />
-              <input type="text" data-cf="desc" value="${esc(c.desc || '')}" placeholder="Keterangan singkat (mis. Shirt, Blouse & Tunic)" />
-              <label class="toggle-row"><input type="checkbox" data-cf="active" ${c.active !== false ? 'checked' : ''} /> Aktif</label>
-              <button type="button" class="btn btn-outline btn-sm js-c-up" ${ci === 0 ? 'disabled' : ''}>&#8593;</button>
-              <button type="button" class="btn btn-outline btn-sm js-c-down" ${ci === categories.length - 1 ? 'disabled' : ''}>&#8595;</button>
-              <button type="button" class="btn btn-danger btn-sm js-c-del">&times;</button>
+            <div class="item-card js-cat-row" data-cidx="${ci}" style="padding:10px 12px;margin-bottom:8px">
+              <div class="topic-row" style="grid-template-columns:180px 1fr auto auto auto auto;margin-top:0">
+                <input type="text" data-cf="name" value="${esc(c.name)}" placeholder="Nama kategori" />
+                <input type="text" data-cf="desc" value="${esc(c.desc || '')}" placeholder="Keterangan singkat (mis. Shirt, Blouse & Tunic)" />
+                <label class="toggle-row"><input type="checkbox" data-cf="active" ${c.active !== false ? 'checked' : ''} /> Aktif</label>
+                <button type="button" class="btn btn-outline btn-sm js-c-up" ${ci === 0 ? 'disabled' : ''}>&#8593;</button>
+                <button type="button" class="btn btn-outline btn-sm js-c-down" ${ci === categories.length - 1 ? 'disabled' : ''}>&#8595;</button>
+                <button type="button" class="btn btn-danger btn-sm js-c-del">&times;</button>
+              </div>
+              <div class="grid-2" style="margin-top:8px">
+                <input type="text" data-cf="sizeInfo" value="${esc(c.sizeInfo || '')}" placeholder="Info size kategori (mis. S: LD 100 • M: LD 110 • L: LD 120 cm)" />
+                <input type="text" data-cf="sizeChartImage" value="${esc(c.sizeChartImage || '')}" placeholder="Path/URL gambar Size Chart (opsional)" />
+              </div>
             </div>
           `).join('')}
         </div>
@@ -784,8 +790,9 @@
               <label class="field"><span>Tag Highlight (mis. Best Seller / New Arrival)</span><input type="text" data-pf="tag" value="${esc(p.tag || '')}" /></label>
             </div>
 
-            <div class="grid-2" style="margin-top:10px">
+            <div class="grid-3" style="margin-top:10px">
               <label class="field"><span>Label Status Stok</span><input type="text" data-pf="status" value="${esc(p.status || 'Cek Stok Gerai')}" placeholder="Cek Stok Gerai / Ready di Gerai / Terbatas" /></label>
+              <label class="field"><span>Info Size Produk</span><input type="text" data-pf="sizes" value="${esc(p.sizes || '')}" placeholder="Mis. S • M • L (LD 100/110/120)" /></label>
               <label class="field">
                 <span>Harga Resmi (Opsional — kosongkan jika cek di gerai)</span>
                 <input type="text" data-pf="price" value="${esc(p.price || '')}" placeholder="Kosongkan agar tampil 'Cek Stok Gerai'" />
