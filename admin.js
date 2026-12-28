@@ -6,6 +6,7 @@
   let analyticsData = { todayWib: '', analytics: { days: {} } };
   let activeTab = 'analytics';
   let analyticsRange = '7';
+  let adminCatalogFilter = 'all';
   let isDirty = false;
   let uploadCallback = null;
 
@@ -61,7 +62,14 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  // Toast
+  function slugify(str, fallback) {
+    return String(str || fallback)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 36) || fallback;
+  }
+
   let toastTimer = null;
   function showToast(msg) {
     const el = $('toast');
@@ -129,7 +137,6 @@
     }
   }
 
-  // Client-side resize before uploading to Vercel Blob
   function resizeImageToDataUrl(file, maxW = 1080, keepPng = false) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -168,7 +175,7 @@
     const { maxW, keepPng, onUploaded } = uploadCallback;
     uploadCallback = null;
     try {
-      showToast('Mengompres & mengunggah foto...');
+      showToast('Mengompres & mengunggah gambar...');
       const dataUrl = await resizeImageToDataUrl(file, maxW, keepPng);
       const resp = await fetch('/api/upload', {
         method: 'POST',
@@ -180,7 +187,7 @@
       onUploaded(res.url);
       setDirty(true);
       renderTab();
-      showToast('Foto terunggah! Jangan lupa klik Simpan & Tayangkan Live.');
+      showToast('Gambar terunggah! Klik Simpan & Tayangkan Live untuk menerapkan.');
     } catch (err) {
       showGlobalError(err.message);
     }
@@ -219,7 +226,7 @@
 
   async function loadAllData() {
     showGlobalError('');
-    $('tabContent').innerHTML = '<div class="panel"><p class="muted">Memuat data konfigurasi &amp; analitik...</p></div>';
+    $('tabContent').innerHTML = '<div class="panel"><p class="muted">Memuat data konfigurasi, katalog, promo &amp; analitik...</p></div>';
     try {
       const [cfgRes, trackRes] = await Promise.all([
         fetch('/api/config?fresh=1', { cache: 'no-store' }),
@@ -230,6 +237,9 @@
         return;
       }
       const cfg = await cfgRes.json();
+      if (!cfg.promos) cfg.promos = { enabled: true, eyebrow: 'PROMO SAAT INI', heading: 'Penawaran Resmi Gerai Semarang', items: [] };
+      if (!cfg.catalog) cfg.catalog = { enabled: true, eyebrow: 'PILIHAN KATALOG PRODUK', heading: 'Jelajahi Kategori & Koleksi Kienka', note: '', categories: [], products: [] };
+      if (!cfg.lookbook) cfg.lookbook = { enabled: false, eyebrow: 'GALERI SUASANA', heading: 'Inspirasi Padu Padan', items: [] };
       savedSnapshot = clone(cfg);
       draft = clone(cfg);
       if (trackRes.ok) {
@@ -287,7 +297,6 @@
     showToast('Anda sudah keluar dari Panel Admin.');
   });
 
-  // Tabs
   $('tabNav').addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
     if (!btn) return;
@@ -296,7 +305,6 @@
     renderTab();
   });
 
-  // Save & Discard
   $('btnDiscard').addEventListener('click', () => {
     draft = clone(savedSnapshot);
     setDirty(false);
@@ -346,19 +354,19 @@
 
   $('btnSaveAll').addEventListener('click', () => saveDraft());
 
-  // ---------- TAB RENDERERS ----------
   function renderTab() {
     if (!draft) return;
     const container = $('tabContent');
     if (activeTab === 'analytics') renderAnalytics(container);
+    else if (activeTab === 'promos') renderPromos(container);
+    else if (activeTab === 'catalog') renderCatalog(container);
     else if (activeTab === 'links') renderLinks(container);
     else if (activeTab === 'profile') renderProfile(container);
-    else if (activeTab === 'lookbook') renderLookbook(container);
-    else if (activeTab === 'socials') renderSocials(container);
+    else if (activeTab === 'socials') renderSocialsAndLookbook(container);
     else if (activeTab === 'system') renderSystem(container);
   }
 
-  // 1. ANALYTICS & UTM
+  // ---------- 1. ANALYTICS & UTM ----------
   function aggregateAnalytics(range) {
     const daysObj = analyticsData?.analytics?.days || {};
     const allKeys = Object.keys(daysObj).sort();
@@ -376,7 +384,8 @@
 
     let views = 0;
     let clicks = 0;
-    const targets = {};
+    const linkTargets = {};
+    const catalogTargets = {};
     const sources = {};
     const series = [];
 
@@ -385,15 +394,23 @@
       views += b.views || 0;
       clicks += b.clicks || 0;
       series.push({ day: k, views: b.views || 0, clicks: b.clicks || 0 });
-      for (const [tk, tv] of Object.entries(b.targets || {})) targets[tk] = (targets[tk] || 0) + tv;
-      for (const [sk, sv] of Object.entries(b.sources || {})) sources[sk] = (sources[sk] || 0) + sv;
+      for (const [tk, tv] of Object.entries(b.targets || {})) {
+        if (/^(produk|produk-wa|kategori|kategori-wa):/i.test(tk)) {
+          catalogTargets[tk] = (catalogTargets[tk] || 0) + tv;
+        } else {
+          linkTargets[tk] = (linkTargets[tk] || 0) + tv;
+        }
+      }
+      for (const [sk, sv] of Object.entries(b.sources || {})) {
+        sources[sk] = (sources[sk] || 0) + sv;
+      }
     }
 
     const ctr = views > 0 ? ((clicks / views) * 100).toFixed(1) + '%' : '0%';
     const topSrcEntries = Object.entries(sources).sort((a, b) => b[1] - a[1]);
     const topSource = topSrcEntries[0] ? `${topSrcEntries[0][0]} (${topSrcEntries[0][1]})` : 'Belum ada';
 
-    return { views, clicks, ctr, topSource, targets, sources, series };
+    return { views, clicks, ctr, topSource, linkTargets, catalogTargets, sources, series };
   }
 
   function renderBarsHtml(obj, emptyText) {
@@ -441,8 +458,8 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2>Ringkasan Kunjungan &amp; Klik Link Bio</h2>
-            <p>Terakhir diperbarui: ${draft.updatedAt ? new Date(draft.updatedAt).toLocaleString('id-ID') : '-'}</p>
+            <h2>Ringkasan Kunjungan, Klik Link, Promo &amp; Katalog</h2>
+            <p>Update konfigurasi terakhir: ${draft.updatedAt ? new Date(draft.updatedAt).toLocaleString('id-ID') : '-'}</p>
           </div>
           <div class="item-controls">
             <select id="rangeSelect" style="width:auto">
@@ -462,9 +479,9 @@
             <div class="kpi-sub">Total halaman dibuka</div>
           </div>
           <div class="kpi-card" style="--accent:#1E7A50">
-            <div class="kpi-label">Total Klik Tombol</div>
+            <div class="kpi-label">Total Klik Interaksi</div>
             <div class="kpi-val">${m.clicks.toLocaleString('id-ID')}</div>
-            <div class="kpi-sub">WA, Grup, Maps, Lookbook</div>
+            <div class="kpi-sub">WA, Grup, Maps, Promo, Katalog</div>
           </div>
           <div class="kpi-card" style="--accent:#1F5F99">
             <div class="kpi-label">Rasio Klik (CTR)</div>
@@ -478,10 +495,14 @@
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
           <div>
-            <h3 style="font-size:14px;margin-bottom:8px">Tombol Paling Banyak Diklik</h3>
-            ${renderBarsHtml(m.targets, 'Belum ada klik tercatat di periode ini.')}
+            <h3 style="font-size:14px;margin-bottom:8px">Klik Tombol &amp; Promo</h3>
+            ${renderBarsHtml(m.linkTargets, 'Belum ada klik tombol/promo di periode ini.')}
+          </div>
+          <div>
+            <h3 style="font-size:14px;margin-bottom:8px">Minat Katalog &amp; Kategori</h3>
+            ${renderBarsHtml(m.catalogTargets, 'Belum ada klik produk/kategori di periode ini.')}
           </div>
           <div>
             <h3 style="font-size:14px;margin-bottom:8px">Asal Kunjungan (?src=...)</h3>
@@ -502,7 +523,7 @@
         <div class="panel-head">
           <div>
             <h2>Generator Link Pelacakan (UTM Sumber)</h2>
-            <p>Pasang link berbeda di tiap kanal agar CS &amp; Admin tahu chat WA masuk berasal dari Bio IG, Story, FB, atau Iklan.</p>
+            <p>Pasang link berbeda di tiap kanal agar CS &amp; Admin tahu asal chat WA &amp; kunjungan katalog.</p>
           </div>
         </div>
         <div class="utm-list">
@@ -530,7 +551,364 @@
     });
   }
 
-  // 2. LINKS CRUD
+  // ---------- 2. PROMO SAAT INI ----------
+  function renderPromos(el) {
+    const promos = draft.promos;
+    const items = promos.items || [];
+    el.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Pengaturan Bagian Promo Saat Ini (${items.length})</h2>
+            <p>Tampilkan penawaran resmi gerai yang sedang berjalan, unggah poster promo, atau matikan saat periode berakhir.</p>
+          </div>
+          <div class="item-controls">
+            <label class="toggle-row"><input type="checkbox" id="prEnabled" ${promos.enabled !== false ? 'checked' : ''} /> Tampilkan Seksi Promo</label>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddPromo">+ Tambah Promo</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px">
+          <label class="field"><span>Label Atas (Eyebrow)</span><input type="text" id="prEyebrow" value="${esc(promos.eyebrow || '')}" /></label>
+          <label class="field"><span>Judul Seksi Promo</span><input type="text" id="prHeading" value="${esc(promos.heading || '')}" /></label>
+        </div>
+
+        ${items.map((pr, idx) => `
+          <div class="item-card js-promo-card ${pr.active === false ? 'is-inactive' : ''}" data-idx="${idx}">
+            <div class="item-card-top">
+              <div class="item-badge-row">
+                <strong>#${idx + 1} ${esc(pr.title)}</strong>
+                <span class="pill-tag">${esc(pr.badge || 'PROMO')}</span>
+                ${pr.active === false ? '<span class="pill-tag" style="background:#eee;color:#666">Nonaktif</span>' : ''}
+              </div>
+              <div class="item-controls">
+                <label class="toggle-row"><input type="checkbox" data-prf="active" ${pr.active !== false ? 'checked' : ''} /> Aktif</label>
+                <button type="button" class="btn btn-outline btn-sm js-pr-up" ${idx === 0 ? 'disabled' : ''}>&#8593;</button>
+                <button type="button" class="btn btn-outline btn-sm js-pr-down" ${idx === items.length - 1 ? 'disabled' : ''}>&#8595;</button>
+                <button type="button" class="btn btn-danger btn-sm js-pr-del">Hapus</button>
+              </div>
+            </div>
+
+            <div class="img-upload-row" style="margin-bottom:10px">
+              <img class="img-thumb" style="width:110px;height:74px" src="${esc(pr.image || './assets/gerai-kienka-semarang.jpg')}" alt="" />
+              <div style="flex:1;min-width:200px">
+                <button type="button" class="btn btn-outline btn-sm js-pr-upload">Upload Poster / Foto Promo</button>
+                <input type="text" data-prf="image" value="${esc(pr.image || '')}" placeholder="./assets/promo-komunitas.jpg" style="margin-top:6px" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <label class="field"><span>Badge Periode / Highlight</span><input type="text" data-prf="badge" value="${esc(pr.badge || '')}" placeholder="MIS. 26 DES – 2 JAN" /></label>
+              <label class="field"><span>Judul Promo</span><input type="text" data-prf="title" value="${esc(pr.title || '')}" /></label>
+              <label class="field">
+                <span>Aksi Tombol</span>
+                <select data-prf="ctaType">
+                  <option value="whatsapp" ${pr.ctaType !== 'url' ? 'selected' : ''}>Chat WA Otomatis</option>
+                  <option value="url" ${pr.ctaType === 'url' ? 'selected' : ''}>Buka Link URL</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field" style="margin-top:10px">
+              <span>Deskripsi Singkat Promo</span>
+              <textarea data-prf="description">${esc(pr.description || '')}</textarea>
+            </label>
+
+            <div class="grid-2" style="margin-top:10px">
+              <label class="field"><span>Teks Tombol CTA</span><input type="text" data-prf="ctaLabel" value="${esc(pr.ctaLabel || '')}" /></label>
+              ${pr.ctaType === 'url'
+                ? `<label class="field"><span>URL Tujuan (https://...)</span><input type="url" data-prf="ctaUrl" value="${esc(pr.ctaUrl || '')}" /></label>`
+                : `<label class="field"><span>Pesan WA Saat Tombol Promo Diklik</span><input type="text" data-prf="waMessage" value="${esc(pr.waMessage || '')}" /></label>`}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    $('prEnabled').addEventListener('change', (e) => { draft.promos.enabled = e.target.checked; setDirty(true); });
+    $('prEyebrow').addEventListener('input', (e) => { draft.promos.eyebrow = e.target.value; setDirty(true); });
+    $('prHeading').addEventListener('input', (e) => { draft.promos.heading = e.target.value; setDirty(true); });
+
+    $('btnAddPromo').addEventListener('click', () => {
+      draft.promos.items.push({
+        id: `promo-${Date.now().toString(36)}`,
+        active: true,
+        badge: 'PROMO RESMI GERAI',
+        title: 'Promo Spesial Gerai Kienka Semarang',
+        description: 'Tanyakan detail syarat & ketersediaan promo resmi bulan ini lewat Admin WA kami.',
+        image: './assets/gerai-kienka-semarang.jpg',
+        ctaLabel: 'Tanya Detail Promo via WA',
+        ctaType: 'whatsapp',
+        ctaUrl: '',
+        waMessage: 'Halo Minki Kienka Semarang! Boleh info detail promo resmi gerai hari ini ya Kak?',
+      });
+      setDirty(true);
+      renderTab();
+    });
+
+    el.querySelectorAll('.js-promo-card').forEach((card) => {
+      const idx = Number(card.dataset.idx);
+      const item = draft.promos.items[idx];
+      card.querySelectorAll('[data-prf]').forEach((inp) => {
+        const f = inp.dataset.prf;
+        inp.addEventListener(inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input', () => {
+          item[f] = inp.type === 'checkbox' ? inp.checked : inp.value;
+          setDirty(true);
+          if (f === 'active' || f === 'ctaType') renderTab();
+        });
+      });
+      card.querySelector('.js-pr-up')?.addEventListener('click', () => {
+        if (idx <= 0) return;
+        [draft.promos.items[idx - 1], draft.promos.items[idx]] = [draft.promos.items[idx], draft.promos.items[idx - 1]];
+        setDirty(true);
+        renderTab();
+      });
+      card.querySelector('.js-pr-down')?.addEventListener('click', () => {
+        if (idx >= draft.promos.items.length - 1) return;
+        [draft.promos.items[idx + 1], draft.promos.items[idx]] = [draft.promos.items[idx], draft.promos.items[idx + 1]];
+        setDirty(true);
+        renderTab();
+      });
+      card.querySelector('.js-pr-del')?.addEventListener('click', () => {
+        if (!confirm(`Hapus promo "${item.title}"?`)) return;
+        draft.promos.items.splice(idx, 1);
+        setDirty(true);
+        renderTab();
+      });
+      card.querySelector('.js-pr-upload')?.addEventListener('click', () => {
+        triggerImageUpload({
+          maxW: 1080,
+          keepPng: false,
+          onUploaded: (url) => { item.image = url; },
+        });
+      });
+    });
+  }
+
+  // ---------- 3. KATALOG PRODUK & KATEGORI ----------
+  function renderCatalog(el) {
+    const cat = draft.catalog;
+    const categories = cat.categories || [];
+    const products = cat.products || [];
+    const filteredProducts = adminCatalogFilter === 'all'
+      ? products.map((p, i) => ({ p, i }))
+      : products.map((p, i) => ({ p, i })).filter(({ p }) => p.category === adminCatalogFilter);
+
+    el.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Pengaturan Katalog &amp; Daftar Kategori (${categories.length} Kategori)</h2>
+            <p>Kategori sudah disesuaikan dengan lini resmi Kienka &amp; Kienka Studio. Anda bisa tambah, ubah urutan, atau sembunyikan kategori.</p>
+          </div>
+          <div class="item-controls">
+            <label class="toggle-row"><input type="checkbox" id="catEnabled" ${cat.enabled !== false ? 'checked' : ''} /> Tampilkan Katalog</label>
+            <button type="button" class="btn btn-outline btn-sm" id="btnAddCategory">+ Tambah Kategori</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px">
+          <label class="field"><span>Label Kecil</span><input type="text" id="catEyebrow" value="${esc(cat.eyebrow || '')}" /></label>
+          <label class="field"><span>Judul Katalog</span><input type="text" id="catHeading" value="${esc(cat.heading || '')}" /></label>
+          <label class="field"><span>Catatan Stok Pagi</span><input type="text" id="catNote" value="${esc(cat.note || '')}" /></label>
+        </div>
+
+        <div class="topics-box">
+          <strong style="font-size:12.5px;display:block;margin-bottom:8px">Daftar Kategori Produk (Tab Filter di Halaman Publik)</strong>
+          ${categories.map((c, ci) => `
+            <div class="topic-row js-cat-row" data-cidx="${ci}" style="grid-template-columns:180px 1fr auto auto auto auto">
+              <input type="text" data-cf="name" value="${esc(c.name)}" placeholder="Nama kategori" />
+              <input type="text" data-cf="desc" value="${esc(c.desc || '')}" placeholder="Keterangan singkat (mis. Shirt, Blouse & Tunic)" />
+              <label class="toggle-row"><input type="checkbox" data-cf="active" ${c.active !== false ? 'checked' : ''} /> Aktif</label>
+              <button type="button" class="btn btn-outline btn-sm js-c-up" ${ci === 0 ? 'disabled' : ''}>&#8593;</button>
+              <button type="button" class="btn btn-outline btn-sm js-c-down" ${ci === categories.length - 1 ? 'disabled' : ''}>&#8595;</button>
+              <button type="button" class="btn btn-danger btn-sm js-c-del">&times;</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Daftar Produk Katalog (${products.length} Produk)</h2>
+            <p>Unggah foto produk, pilih kategori, dan atur pesan WA otomatis saat pelanggan klik produk. Harga boleh dikosongkan agar mengikuti ketentuan resmi gerai.</p>
+          </div>
+          <div class="item-controls">
+            <select id="adminCatFilter" style="width:auto">
+              <option value="all" ${adminCatalogFilter === 'all' ? 'selected' : ''}>Semua Kategori (${products.length})</option>
+              ${categories.map((c) => {
+                const cnt = products.filter((p) => p.category === c.id).length;
+                return `<option value="${esc(c.id)}" ${adminCatalogFilter === c.id ? 'selected' : ''}>${esc(c.name)} (${cnt})</option>`;
+              }).join('')}
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddProduct">+ Tambah Produk</button>
+          </div>
+        </div>
+
+        ${filteredProducts.length === 0 ? '<p class="muted">Belum ada produk di kategori ini. Klik <strong>+ Tambah Produk</strong> untuk mulai mengisi foto produk kategori ini.</p>' : ''}
+
+        ${filteredProducts.map(({ p, i }) => `
+          <div class="item-card js-prod-card ${p.active === false ? 'is-inactive' : ''}" data-idx="${i}">
+            <div class="item-card-top">
+              <div class="item-badge-row">
+                <strong>#${i + 1} ${esc(p.name)}</strong>
+                <span class="pill-tag">${esc(categories.find((c) => c.id === p.category)?.name || p.category)}</span>
+                ${p.tag ? `<span class="pill-tag" style="background:#FFF8E6;color:#996515">${esc(p.tag)}</span>` : ''}
+                ${p.active === false ? '<span class="pill-tag" style="background:#eee;color:#666">Nonaktif</span>' : ''}
+              </div>
+              <div class="item-controls">
+                <label class="toggle-row"><input type="checkbox" data-pf="active" ${p.active !== false ? 'checked' : ''} /> Aktif</label>
+                <button type="button" class="btn btn-outline btn-sm js-p-up" ${i === 0 ? 'disabled' : ''}>&#8593;</button>
+                <button type="button" class="btn btn-outline btn-sm js-p-down" ${i === products.length - 1 ? 'disabled' : ''}>&#8595;</button>
+                <button type="button" class="btn btn-danger btn-sm js-p-del">Hapus</button>
+              </div>
+            </div>
+
+            <div class="img-upload-row" style="margin-bottom:10px">
+              <img class="img-thumb" src="${esc(p.image || './assets/prod-meica-tartan.jpg')}" alt="" />
+              <div style="flex:1;min-width:200px">
+                <button type="button" class="btn btn-outline btn-sm js-p-upload">Upload Foto Produk Baru</button>
+                <input type="text" data-pf="image" value="${esc(p.image || '')}" placeholder="./assets/prod-meica-tartan.jpg" style="margin-top:6px" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <label class="field"><span>Nama Produk</span><input type="text" data-pf="name" value="${esc(p.name)}" /></label>
+              <label class="field">
+                <span>Kategori</span>
+                <select data-pf="category">
+                  ${categories.map((c) => `<option value="${esc(c.id)}" ${p.category === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="field"><span>Tag Highlight (mis. Best Seller / New Arrival)</span><input type="text" data-pf="tag" value="${esc(p.tag || '')}" /></label>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px">
+              <label class="field"><span>Label Status Stok</span><input type="text" data-pf="status" value="${esc(p.status || 'Cek Stok Gerai')}" placeholder="Cek Stok Gerai / Ready di Gerai / Terbatas" /></label>
+              <label class="field">
+                <span>Harga Resmi (Opsional — kosongkan jika cek di gerai)</span>
+                <input type="text" data-pf="price" value="${esc(p.price || '')}" placeholder="Kosongkan agar tampil 'Cek Stok Gerai'" />
+              </label>
+            </div>
+
+            <div class="grid-2" style="margin-top:10px">
+              <label class="field"><span>Deskripsi Singkat Produk</span><textarea data-pf="summary">${esc(p.summary || '')}</textarea></label>
+              <label class="field"><span>Pesan WA Saat Pelanggan Tanya Stok</span><textarea data-pf="waMessage">${esc(p.waMessage || '')}</textarea></label>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    $('catEnabled').addEventListener('change', (e) => { draft.catalog.enabled = e.target.checked; setDirty(true); });
+    $('catEyebrow').addEventListener('input', (e) => { draft.catalog.eyebrow = e.target.value; setDirty(true); });
+    $('catHeading').addEventListener('input', (e) => { draft.catalog.heading = e.target.value; setDirty(true); });
+    $('catNote').addEventListener('input', (e) => { draft.catalog.note = e.target.value; setDirty(true); });
+
+    $('btnAddCategory').addEventListener('click', () => {
+      const n = draft.catalog.categories.length + 1;
+      draft.catalog.categories.push({ id: `kategori-${n}-${Date.now().toString(36).slice(-3)}`, name: `Kategori Baru ${n}`, desc: '', active: true });
+      setDirty(true);
+      renderTab();
+    });
+
+    el.querySelectorAll('.js-cat-row').forEach((row) => {
+      const ci = Number(row.dataset.cidx);
+      const item = draft.catalog.categories[ci];
+      row.querySelectorAll('[data-cf]').forEach((inp) => {
+        const f = inp.dataset.cf;
+        inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => {
+          item[f] = inp.type === 'checkbox' ? inp.checked : inp.value;
+          setDirty(true);
+        });
+      });
+      row.querySelector('.js-c-up')?.addEventListener('click', () => {
+        if (ci <= 0) return;
+        [draft.catalog.categories[ci - 1], draft.catalog.categories[ci]] = [draft.catalog.categories[ci], draft.catalog.categories[ci - 1]];
+        setDirty(true);
+        renderTab();
+      });
+      row.querySelector('.js-c-down')?.addEventListener('click', () => {
+        if (ci >= draft.catalog.categories.length - 1) return;
+        [draft.catalog.categories[ci + 1], draft.catalog.categories[ci]] = [draft.catalog.categories[ci], draft.catalog.categories[ci + 1]];
+        setDirty(true);
+        renderTab();
+      });
+      row.querySelector('.js-c-del')?.addEventListener('click', () => {
+        if (!confirm(`Hapus kategori "${item.name}"?`)) return;
+        draft.catalog.categories.splice(ci, 1);
+        setDirty(true);
+        renderTab();
+      });
+    });
+
+    $('adminCatFilter').addEventListener('change', (e) => {
+      adminCatalogFilter = e.target.value;
+      renderTab();
+    });
+
+    $('btnAddProduct').addEventListener('click', () => {
+      const defaultCat = adminCatalogFilter !== 'all'
+        ? adminCatalogFilter
+        : (draft.catalog.categories[0]?.id || 'atasan');
+      draft.catalog.products.unshift({
+        id: `prod-${Date.now().toString(36)}`,
+        active: true,
+        category: defaultCat,
+        name: 'Produk Baru Kienka',
+        tag: 'New Arrival',
+        status: 'Cek Stok Gerai',
+        price: '',
+        summary: 'Tersedia untuk dicoba langsung di Gerai Jl. MH Thamrin No. 57 Semarang.',
+        image: './assets/prod-meica-tartan.jpg',
+        waMessage: 'Halo Minki Kienka Semarang! Saya mau tanya stok warna & size produk ini di Gerai Thamrin 57 hari ini ya Kak.',
+      });
+      setDirty(true);
+      renderTab();
+    });
+
+    el.querySelectorAll('.js-prod-card').forEach((card) => {
+      const idx = Number(card.dataset.idx);
+      const item = draft.catalog.products[idx];
+      card.querySelectorAll('[data-pf]').forEach((inp) => {
+        const f = inp.dataset.pf;
+        inp.addEventListener(inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input', () => {
+          item[f] = inp.type === 'checkbox' ? inp.checked : inp.value;
+          if (f === 'name') item.id = slugify(inp.value, item.id);
+          setDirty(true);
+          if (f === 'active' || f === 'category') renderTab();
+        });
+      });
+      card.querySelector('.js-p-up')?.addEventListener('click', () => {
+        if (idx <= 0) return;
+        [draft.catalog.products[idx - 1], draft.catalog.products[idx]] = [draft.catalog.products[idx], draft.catalog.products[idx - 1]];
+        setDirty(true);
+        renderTab();
+      });
+      card.querySelector('.js-p-down')?.addEventListener('click', () => {
+        if (idx >= draft.catalog.products.length - 1) return;
+        [draft.catalog.products[idx + 1], draft.catalog.products[idx]] = [draft.catalog.products[idx], draft.catalog.products[idx + 1]];
+        setDirty(true);
+        renderTab();
+      });
+      card.querySelector('.js-p-del')?.addEventListener('click', () => {
+        if (!confirm(`Hapus produk "${item.name}"?`)) return;
+        draft.catalog.products.splice(idx, 1);
+        setDirty(true);
+        renderTab();
+      });
+      card.querySelector('.js-p-upload')?.addEventListener('click', () => {
+        triggerImageUpload({
+          maxW: 900,
+          keepPng: false,
+          onUploaded: (url) => { item.image = url; },
+        });
+      });
+    });
+  }
+
+  // ---------- 4. LINKS CRUD ----------
   function renderLinks(el) {
     const links = draft.links || [];
     el.innerHTML = `
@@ -538,14 +916,13 @@
         <div class="panel-head">
           <div>
             <h2>Kelola Daftar Tombol Link (${links.length})</h2>
-            <p>Atur urutan, warna, teks, pesan WA otomatis, atau matikan tombol sementara tanpa menghapus.</p>
+            <p>Atur urutan, warna, teks, pesan WA otomatis, QR Code, atau matikan tombol sementara tanpa menghapus.</p>
           </div>
           <div class="item-controls">
             <button type="button" class="btn btn-primary btn-sm" id="btnAddWaLink">+ Tombol Chat WA</button>
             <button type="button" class="btn btn-outline btn-sm" id="btnAddUrlLink">+ Tombol URL Biasa</button>
           </div>
         </div>
-
         <div id="linksEditorList">
           ${links.map((l, idx) => renderLinkCard(l, idx, links.length)).join('')}
         </div>
@@ -600,7 +977,6 @@
       renderTab();
     });
 
-    // Bind events per card
     el.querySelectorAll('.js-link-card').forEach((card) => {
       const idx = Number(card.dataset.idx);
       const item = draft.links[idx];
@@ -611,9 +987,7 @@
         inp.addEventListener(ev, () => {
           item[field] = inp.type === 'checkbox' ? inp.checked : inp.value;
           setDirty(true);
-          if (field === 'type' || field === 'subAction' || field === 'theme' || field === 'active') {
-            renderTab();
-          }
+          if (field === 'type' || field === 'subAction' || field === 'theme' || field === 'active') renderTab();
         });
       });
 
@@ -642,9 +1016,7 @@
         triggerImageUpload({
           maxW: 900,
           keepPng: true,
-          onUploaded: (url) => {
-            item.qrImage = url;
-          },
+          onUploaded: (url) => { item.qrImage = url; },
         });
       });
 
@@ -725,14 +1097,8 @@
         </div>
 
         <div class="grid-3">
-          <label class="field">
-            <span>Judul Tombol</span>
-            <input type="text" data-field="title" value="${esc(l.title)}" />
-          </label>
-          <label class="field">
-            <span>Label Atas (Kicker)</span>
-            <input type="text" data-field="kicker" value="${esc(l.kicker || '')}" placeholder="MIS. RESPON CEPAT ADMIN" />
-          </label>
+          <label class="field"><span>Judul Tombol</span><input type="text" data-field="title" value="${esc(l.title)}" /></label>
+          <label class="field"><span>Label Atas (Kicker)</span><input type="text" data-field="kicker" value="${esc(l.kicker || '')}" /></label>
           <label class="field">
             <span>Tipe Aksi</span>
             <select data-field="type">
@@ -755,36 +1121,21 @@
               ${ICONS.map((ic) => `<option value="${ic.v}" ${l.icon === ic.v ? 'selected' : ''}>${ic.label}</option>`).join('')}
             </select>
           </label>
-          <label class="field">
-            <span>Kode Ref Analitik</span>
-            <input type="text" data-field="intentCode" value="${esc(l.intentCode || '')}" placeholder="CEK-STOK" />
-          </label>
+          <label class="field"><span>Kode Ref Analitik</span><input type="text" data-field="intentCode" value="${esc(l.intentCode || '')}" /></label>
         </div>
 
         <div style="margin-top:10px">
-          <label class="field">
-            <span>Deskripsi Singkat</span>
-            <input type="text" data-field="subtitle" value="${esc(l.subtitle || '')}" />
-          </label>
+          <label class="field"><span>Deskripsi Singkat</span><input type="text" data-field="subtitle" value="${esc(l.subtitle || '')}" /></label>
         </div>
 
         <div style="margin-top:10px">
           ${l.type === 'whatsapp'
-            ? `<label class="field">
-                <span>Pesan WhatsApp Otomatis</span>
-                <textarea data-field="waMessage">${esc(l.waMessage || '')}</textarea>
-              </label>`
-            : `<label class="field">
-                <span>URL Tujuan (https://...)</span>
-                <input type="url" data-field="url" value="${esc(l.url || '')}" placeholder="https://..." />
-              </label>`}
+            ? `<label class="field"><span>Pesan WhatsApp Otomatis</span><textarea data-field="waMessage">${esc(l.waMessage || '')}</textarea></label>`
+            : `<label class="field"><span>URL Tujuan (https://...)</span><input type="url" data-field="url" value="${esc(l.url || '')}" /></label>`}
         </div>
 
         <div class="grid-2" style="margin-top:10px">
-          <label class="field">
-            <span>Catatan Bar Bawah (Opsional)</span>
-            <input type="text" data-field="subNote" value="${esc(l.subNote || '')}" placeholder="Mis. Gratis & khusus info resmi" />
-          </label>
+          <label class="field"><span>Catatan Bar Bawah (Opsional)</span><input type="text" data-field="subNote" value="${esc(l.subNote || '')}" /></label>
           <label class="field">
             <span>Tombol Tambahan di Bar Bawah</span>
             <select data-field="subAction">
@@ -801,7 +1152,7 @@
     `;
   }
 
-  // 3. PROFILE, HOURS, HERO & ANNOUNCEMENT
+  // ---------- 5. PROFILE & STORE ----------
   function renderProfile(el) {
     const p = draft.profile;
     const ann = draft.announcement || { enabled: false, badge: 'INFO GERAI', text: '', url: '' };
@@ -810,13 +1161,13 @@
         <div class="panel-head">
           <div>
             <h2>Banner Pengumuman Atas (Opsional)</h2>
-            <p>Nyalakan saat ada info khusus gerai (mis. jadwal acara komunitas, restock koleksi baru, atau info jam libur).</p>
+            <p>Nyalakan saat ada pengumuman singkat di paling atas halaman Link Bio.</p>
           </div>
           <label class="toggle-row"><input type="checkbox" id="annEnabled" ${ann.enabled ? 'checked' : ''} /> Tampilkan Banner</label>
         </div>
         <div class="grid-3">
           <label class="field"><span>Label Kecil</span><input type="text" id="annBadge" value="${esc(ann.badge || 'INFO GERAI')}" /></label>
-          <label class="field"><span>Teks Pengumuman</span><input type="text" id="annText" value="${esc(ann.text || '')}" placeholder="Mis. Koleksi terbaru sudah tersedia di Gerai Thamrin 57!" /></label>
+          <label class="field"><span>Teks Pengumuman</span><input type="text" id="annText" value="${esc(ann.text || '')}" placeholder="Mis. Koleksi baru sudah ready di Gerai Thamrin 57!" /></label>
           <label class="field"><span>Link Tujuan (Opsional)</span><input type="url" id="annUrl" value="${esc(ann.url || '')}" placeholder="https://..." /></label>
         </div>
       </div>
@@ -825,7 +1176,7 @@
         <div class="panel-head">
           <div>
             <h2>Identitas, Jam Buka &amp; Kontak Gerai</h2>
-            <p>Nomor WA &amp; alamat di sini otomatis dipakai di seluruh tombol WhatsApp dan tombol Salin Alamat.</p>
+            <p>Nomor WA &amp; alamat otomatis dipakai di seluruh tombol WhatsApp, Katalog Produk, Promo, dan tombol Salin Alamat.</p>
           </div>
         </div>
 
@@ -837,21 +1188,14 @@
 
         <div class="grid-3" style="margin-top:12px">
           <label class="field"><span>Handle Akun</span><input type="text" data-p="handle" value="${esc(p.handle)}" /></label>
-          <label class="field">
-            <span>Nomor WA Admin (Format 628...)</span>
-            <input type="text" data-p="whatsappNumber" value="${esc(p.whatsappNumber)}" />
-          </label>
-          <label class="field">
-            <span>Tampilan Nomor WA</span>
-            <input type="text" data-p="whatsappDisplay" value="${esc(p.whatsappDisplay)}" />
-          </label>
+          <label class="field"><span>Nomor WA Admin (628...)</span><input type="text" data-p="whatsappNumber" value="${esc(p.whatsappNumber)}" /></label>
+          <label class="field"><span>Tampilan Nomor WA</span><input type="text" data-p="whatsappDisplay" value="${esc(p.whatsappDisplay)}" /></label>
         </div>
 
         <div class="grid-2" style="margin-top:12px">
           <label class="field">
             <span>Jam Buka Reguler (Kosongkan jika belum ditetapkan)</span>
             <input type="text" data-p="openingHours" value="${esc(p.openingHours || '')}" placeholder="Mis. Buka Setiap Hari • 09.00 – 21.00 WIB" />
-            <small>Jika diisi, otomatis tampil sebagai badge hijau di bawah handle akun.</small>
           </label>
           <label class="field">
             <span>Chips Keunggulan (pisahkan dengan koma)</span>
@@ -860,17 +1204,11 @@
         </div>
 
         <div style="margin-top:12px">
-          <label class="field">
-            <span>Bio Singkat (gunakan **teks** untuk cetak tebal)</span>
-            <textarea data-p="bio">${esc(p.bio)}</textarea>
-          </label>
+          <label class="field"><span>Bio Singkat (pakai **teks** untuk cetak tebal)</span><textarea data-p="bio">${esc(p.bio)}</textarea></label>
         </div>
 
         <div style="margin-top:12px">
-          <label class="field">
-            <span>Alamat Lengkap Gerai</span>
-            <input type="text" data-p="storeAddress" value="${esc(p.storeAddress)}" />
-          </label>
+          <label class="field"><span>Alamat Lengkap Gerai</span><input type="text" data-p="storeAddress" value="${esc(p.storeAddress)}" /></label>
         </div>
       </div>
 
@@ -878,14 +1216,14 @@
         <div class="panel-head">
           <div>
             <h2>Foto Utama Polaroid Gerai &amp; Footer</h2>
-            <p>Unggah foto suasana gerai terbaru langsung dari HP atau laptop.</p>
+            <p>Unggah foto suasana gerai terbaru langsung dari HP atau komputer.</p>
           </div>
         </div>
         <div class="img-upload-row" style="margin-bottom:14px">
           <img class="img-thumb" style="width:120px;height:90px" src="${esc(p.heroImage || './assets/gerai-kienka-semarang.jpg')}" alt="Foto gerai" />
           <div style="flex:1;min-width:220px">
             <button type="button" class="btn btn-primary btn-sm" id="btnUploadHero">Upload Foto Gerai Baru</button>
-            <input type="text" data-p="heroImage" value="${esc(p.heroImage || '')}" placeholder="./assets/gerai-kienka-semarang.jpg" style="margin-top:8px" />
+            <input type="text" data-p="heroImage" value="${esc(p.heroImage || '')}" style="margin-top:8px" />
           </div>
         </div>
         <div class="grid-2">
@@ -917,124 +1255,16 @@
     });
 
     $('btnUploadHero').addEventListener('click', () => {
-      triggerImageUpload({
-        maxW: 1200,
-        keepPng: false,
-        onUploaded: (url) => { draft.profile.heroImage = url; },
-      });
+      triggerImageUpload({ maxW: 1200, keepPng: false, onUploaded: (url) => { draft.profile.heroImage = url; } });
     });
   }
 
-  // 4. LOOKBOOK
-  function renderLookbook(el) {
-    const lb = draft.lookbook || { enabled: true, eyebrow: 'INSPIRASI GAYA', heading: 'Intip Pilihan Koleksi di Gerai', items: [] };
-    el.innerHTML = `
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Galeri Mini Lookbook Koleksi (${(lb.items || []).length})</h2>
-            <p>Pengunjung bisa tap foto koleksi lalu langsung diarahkan tanya stok ke Admin WA.</p>
-          </div>
-          <div class="item-controls">
-            <label class="toggle-row"><input type="checkbox" id="lbEnabled" ${lb.enabled !== false ? 'checked' : ''} /> Tampilkan Lookbook</label>
-            <button type="button" class="btn btn-primary btn-sm" id="btnAddLook">+ Tambah Foto Koleksi</button>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:14px">
-          <label class="field"><span>Label Kecil</span><input type="text" id="lbEyebrow" value="${esc(lb.eyebrow || '')}" /></label>
-          <label class="field"><span>Judul Galeri</span><input type="text" id="lbHeading" value="${esc(lb.heading || '')}" /></label>
-        </div>
-
-        ${(lb.items || []).map((item, idx) => `
-          <div class="item-card js-look-card ${item.active === false ? 'is-inactive' : ''}" data-idx="${idx}">
-            <div class="item-card-top">
-              <strong>#${idx + 1} ${esc(item.title || item.label)}</strong>
-              <div class="item-controls">
-                <label class="toggle-row"><input type="checkbox" data-lf="active" ${item.active !== false ? 'checked' : ''} /> Aktif</label>
-                <button type="button" class="btn btn-outline btn-sm js-l-up" ${idx === 0 ? 'disabled' : ''}>&#8593;</button>
-                <button type="button" class="btn btn-outline btn-sm js-l-down" ${idx === lb.items.length - 1 ? 'disabled' : ''}>&#8595;</button>
-                <button type="button" class="btn btn-danger btn-sm js-l-del">Hapus</button>
-              </div>
-            </div>
-            <div class="img-upload-row" style="margin-bottom:10px">
-              <img class="img-thumb" src="${esc(item.image || './assets/koleksi-01.jpg')}" alt="" />
-              <div style="flex:1;min-width:200px">
-                <button type="button" class="btn btn-outline btn-sm js-l-upload">Upload Foto Baru</button>
-                <input type="text" data-lf="image" value="${esc(item.image || '')}" style="margin-top:6px" placeholder="./assets/koleksi-01.jpg" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <label class="field"><span>Label Singkat di Foto</span><input type="text" data-lf="label" value="${esc(item.label || '')}" /></label>
-              <label class="field"><span>Judul Koleksi di Popup</span><input type="text" data-lf="title" value="${esc(item.title || '')}" /></label>
-            </div>
-            <label class="field" style="margin-top:10px">
-              <span>Pesan WA Saat Pengunjung Tanya Stok</span>
-              <textarea data-lf="waMessage">${esc(item.waMessage || '')}</textarea>
-            </label>
-          </div>
-        `).join('')}
-      </div>
-    `;
-
-    $('lbEnabled').addEventListener('change', (e) => { draft.lookbook.enabled = e.target.checked; setDirty(true); });
-    $('lbEyebrow').addEventListener('input', (e) => { draft.lookbook.eyebrow = e.target.value; setDirty(true); });
-    $('lbHeading').addEventListener('input', (e) => { draft.lookbook.heading = e.target.value; setDirty(true); });
-    $('btnAddLook').addEventListener('click', () => {
-      draft.lookbook.items.push({
-        id: `look-${Date.now().toString(36)}`,
-        active: true,
-        label: 'New Arrival',
-        title: 'Koleksi Terbaru Kienka',
-        image: './assets/koleksi-01.jpg',
-        waMessage: 'Halo Minki! Saya mau tanya stok koleksi terbaru ini di Kienka Semarang ya Kak.',
-      });
-      setDirty(true);
-      renderTab();
-    });
-
-    el.querySelectorAll('.js-look-card').forEach((card) => {
-      const idx = Number(card.dataset.idx);
-      const item = draft.lookbook.items[idx];
-      card.querySelectorAll('[data-lf]').forEach((inp) => {
-        const f = inp.dataset.lf;
-        inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => {
-          item[f] = inp.type === 'checkbox' ? inp.checked : inp.value;
-          setDirty(true);
-          if (f === 'active') renderTab();
-        });
-      });
-      card.querySelector('.js-l-up')?.addEventListener('click', () => {
-        if (idx <= 0) return;
-        [draft.lookbook.items[idx - 1], draft.lookbook.items[idx]] = [draft.lookbook.items[idx], draft.lookbook.items[idx - 1]];
-        setDirty(true);
-        renderTab();
-      });
-      card.querySelector('.js-l-down')?.addEventListener('click', () => {
-        if (idx >= draft.lookbook.items.length - 1) return;
-        [draft.lookbook.items[idx + 1], draft.lookbook.items[idx]] = [draft.lookbook.items[idx], draft.lookbook.items[idx + 1]];
-        setDirty(true);
-        renderTab();
-      });
-      card.querySelector('.js-l-del')?.addEventListener('click', () => {
-        draft.lookbook.items.splice(idx, 1);
-        setDirty(true);
-        renderTab();
-      });
-      card.querySelector('.js-l-upload')?.addEventListener('click', () => {
-        triggerImageUpload({
-          maxW: 900,
-          keepPng: false,
-          onUploaded: (url) => { item.image = url; },
-        });
-      });
-    });
-  }
-
-  // 5. SOCIALS & COLLAB
-  function renderSocials(el) {
+  // ---------- 6. SOCIALS, COLLAB & EXTRA LOOKBOOK ----------
+  function renderSocialsAndLookbook(el) {
     const socials = draft.socials || [];
     const col = draft.collab || { enabled: true, prefix: '', cta: '', waMessage: '' };
+    const lb = draft.lookbook || { enabled: false, eyebrow: 'GALERI SUASANA', heading: 'Inspirasi Padu Padan', items: [] };
+
     el.innerHTML = `
       <div class="panel">
         <div class="panel-head">
@@ -1077,10 +1307,42 @@
           <label class="field"><span>Kalimat Pembuka</span><input type="text" id="colPrefix" value="${esc(col.prefix || '')}" /></label>
           <label class="field"><span>Teks Ajakan (Tebal)</span><input type="text" id="colCta" value="${esc(col.cta || '')}" /></label>
         </div>
-        <label class="field" style="margin-top:10px">
-          <span>Pesan WhatsApp Kolaborasi</span>
-          <textarea id="colWa">${esc(col.waMessage || '')}</textarea>
-        </label>
+        <label class="field" style="margin-top:10px"><span>Pesan WhatsApp Kolaborasi</span><textarea id="colWa">${esc(col.waMessage || '')}</textarea></label>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Galeri Lookbook Tambahan (Opsional)</h2>
+            <p>Secara bawaan nonaktif karena sudah ada Katalog Produk 7 kategori. Aktifkan bila ingin menampilkan strip foto tambahan.</p>
+          </div>
+          <div class="item-controls">
+            <label class="toggle-row"><input type="checkbox" id="lbEnabled" ${lb.enabled === true ? 'checked' : ''} /> Tampilkan Galeri Tambahan</label>
+            <button type="button" class="btn btn-outline btn-sm" id="btnAddLook">+ Tambah Foto</button>
+          </div>
+        </div>
+        ${(lb.items || []).map((item, idx) => `
+          <div class="item-card js-look-card ${item.active === false ? 'is-inactive' : ''}" data-idx="${idx}">
+            <div class="item-card-top">
+              <strong>#${idx + 1} ${esc(item.title || item.label)}</strong>
+              <div class="item-controls">
+                <label class="toggle-row"><input type="checkbox" data-lf="active" ${item.active !== false ? 'checked' : ''} /> Aktif</label>
+                <button type="button" class="btn btn-danger btn-sm js-l-del">Hapus</button>
+              </div>
+            </div>
+            <div class="img-upload-row" style="margin-bottom:8px">
+              <img class="img-thumb" src="${esc(item.image || './assets/koleksi-01.jpg')}" alt="" />
+              <div style="flex:1;min-width:200px">
+                <button type="button" class="btn btn-outline btn-sm js-l-upload">Upload Foto Baru</button>
+                <input type="text" data-lf="image" value="${esc(item.image || '')}" style="margin-top:6px" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <label class="field"><span>Label Foto</span><input type="text" data-lf="label" value="${esc(item.label || '')}" /></label>
+              <label class="field"><span>Judul Popup</span><input type="text" data-lf="title" value="${esc(item.title || '')}" /></label>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
 
@@ -1112,9 +1374,36 @@
     $('colPrefix').addEventListener('input', (e) => { draft.collab.prefix = e.target.value; setDirty(true); });
     $('colCta').addEventListener('input', (e) => { draft.collab.cta = e.target.value; setDirty(true); });
     $('colWa').addEventListener('input', (e) => { draft.collab.waMessage = e.target.value; setDirty(true); });
+
+    $('lbEnabled').addEventListener('change', (e) => { draft.lookbook.enabled = e.target.checked; setDirty(true); });
+    $('btnAddLook').addEventListener('click', () => {
+      draft.lookbook.items.push({ id: `look-${Date.now().toString(36)}`, active: true, label: 'New Look', title: 'Koleksi Kienka', image: './assets/koleksi-01.jpg', waMessage: 'Halo Minki! Saya mau tanya stok koleksi ini ya Kak.' });
+      setDirty(true);
+      renderTab();
+    });
+    el.querySelectorAll('.js-look-card').forEach((card) => {
+      const idx = Number(card.dataset.idx);
+      const item = draft.lookbook.items[idx];
+      card.querySelectorAll('[data-lf]').forEach((inp) => {
+        const f = inp.dataset.lf;
+        inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => {
+          item[f] = inp.type === 'checkbox' ? inp.checked : inp.value;
+          setDirty(true);
+          if (f === 'active') renderTab();
+        });
+      });
+      card.querySelector('.js-l-del')?.addEventListener('click', () => {
+        draft.lookbook.items.splice(idx, 1);
+        setDirty(true);
+        renderTab();
+      });
+      card.querySelector('.js-l-upload')?.addEventListener('click', () => {
+        triggerImageUpload({ maxW: 900, keepPng: false, onUploaded: (url) => { item.image = url; } });
+      });
+    });
   }
 
-  // 6. GUARDRAILS & BACKUP
+  // ---------- 7. GUARDRAILS & BACKUP ----------
   function renderSystem(el) {
     const violations = scanGuardrails(draft);
     el.innerHTML = `
@@ -1122,11 +1411,11 @@
         <div class="panel-head">
           <div>
             <h2>Pemeriksa Pagar Aturan JB Raya / Kienka</h2>
-            <p>Sistem otomatis mencegah penyebutan nama marketplace, istilah internal (EOS), atau tanggal terlarang tayang ke publik.</p>
+            <p>Sistem otomatis mencegah penyebutan marketplace, istilah internal (EOS), atau tanggal terlarang tayang ke publik.</p>
           </div>
         </div>
         ${violations.length === 0
-          ? '<div class="alert-ok">&#10004; Semua teks &amp; tautan saat ini 100% patuh pagar aturan publik JB Raya &amp; Kienka Store Semarang.</div>'
+          ? '<div class="alert-ok">&#10004; Semua teks, katalog, promo &amp; tautan saat ini 100% patuh pagar aturan publik JB Raya &amp; Kienka Store Semarang.</div>'
           : `<div class="alert-error">Ditemukan pelanggaran pagar aturan: ${esc(violations.join(', '))}</div>`}
         <p class="muted">Daftar kata yang diblokir otomatis di server saat menyimpan: <strong>Shopee, Tokopedia, TikTok Shop, Lazada, Blibli, Bukalapak, WARNALokal, EOS, 21 Desember / 21 Des</strong>.</p>
       </div>
@@ -1135,7 +1424,7 @@
         <div class="panel-head">
           <div>
             <h2>Backup, Pemulihan &amp; Reset Data</h2>
-            <p>Unduh cadangan konfigurasi JSON atau kembalikan tampilan ke pengaturan awal.</p>
+            <p>Unduh cadangan konfigurasi JSON atau kembalikan seluruh halaman ke pengaturan awal bawaan.</p>
           </div>
         </div>
         <div class="item-controls">
@@ -1153,7 +1442,7 @@
             <p>Kata sandi disimpan aman di Environment Variable Vercel (tidak pernah tertulis di kode GitHub).</p>
           </div>
         </div>
-        <p class="muted">Untuk mengganti kata sandi admin kapan saja: buka dashboard Vercel proyek <strong>kienka-semarang</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Environment Variables</strong> &rarr; ubah nilai <code>ADMIN_PASSWORD</code> lalu klik Redeploy.</p>
+        <p class="muted">Untuk mengganti kata sandi admin kapan saja: buka dashboard Vercel proyek <strong>kienka-semarang</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Environment Variables</strong> &rarr; ubah <code>ADMIN_PASSWORD</code> lalu klik Redeploy.</p>
       </div>
     `;
 
@@ -1175,7 +1464,7 @@
     });
 
     $('btnResetDefault').addEventListener('click', () => {
-      if (!confirm('Kembalikan seluruh teks & tombol Link Bio ke pengaturan awal bawaan?')) return;
+      if (!confirm('Kembalikan seluruh teks, promo, katalog & tombol Link Bio ke pengaturan awal bawaan?')) return;
       saveDraft({ reset: true });
     });
 

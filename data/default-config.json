@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T08:00:00.000Z",
+  "updatedAt": "2026-12-28T08:30:00.000Z",
   "profile": {
     "badge": "OFFICIAL STORE SEMARANG",
     "titleMain": "Kienka Store",
@@ -121,10 +121,154 @@
       "qrDesc": ""
     }
   ],
-  "lookbook": {
+  "promos": {
     "enabled": true,
-    "eyebrow": "INSPIRASI GAYA",
-    "heading": "Intip Pilihan Koleksi di Gerai",
+    "eyebrow": "PROMO SAAT INI",
+    "heading": "Penawaran Resmi Gerai Semarang",
+    "items": [
+      {
+        "id": "promo-akhir-tahun",
+        "active": true,
+        "badge": "26 DES 2026 – 2 JAN 2027",
+        "title": "Penawaran Spesial Akhir Tahun di Gerai",
+        "description": "Kunjungi langsung Gerai Jl. MH Thamrin No. 57 untuk menikmati penawaran resmi periode akhir tahun. Tanyakan detail promo & stok hari ini ke Minki.",
+        "image": "./assets/gerai-kienka-semarang.jpg",
+        "ctaLabel": "Tanya Detail Promo via WA",
+        "ctaType": "whatsapp",
+        "ctaUrl": "",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh info detail promo resmi yang sedang berjalan di Gerai Thamrin 57 hari ini ya Kak?"
+      },
+      {
+        "id": "promo-komunitas",
+        "active": true,
+        "badge": "KHUSUS MEMBER GRUP WA",
+        "title": "Prioritas Info New Arrival & Restock Pagi",
+        "description": "Gabung Grup WA Kienka Mates Semarang untuk update koleksi terbaru duluan, info restock size, dan prioritas undangan acara resmi gerai.",
+        "image": "./assets/promo-komunitas.jpg",
+        "ctaLabel": "Gabung Grup Kienka Mates",
+        "ctaType": "url",
+        "ctaUrl": "https://chat.whatsapp.com/K16uWvkLWI59cKBkx69ttg?s=sh&p=a&iam=2",
+        "waMessage": ""
+      }
+    ]
+  },
+  "catalog": {
+    "enabled": true,
+    "eyebrow": "PILIHAN KATALOG PRODUK",
+    "heading": "Jelajahi Kategori & Koleksi Kienka",
+    "note": "Stok warna & ukuran di rak diperbarui setiap pagi. Tap produk untuk cek ketersediaan atau titip keep di Gerai Thamrin 57.",
+    "categories": [
+      { "id": "atasan", "name": "Atasan", "desc": "Shirt, Blouse & Tunic", "active": true },
+      { "id": "bawahan", "name": "Bawahan", "desc": "Barrel, Loose & Flared Pants", "active": true },
+      { "id": "dress-sarimbit", "name": "Dress & Sarimbit", "desc": "Dress Printed & Family Set", "active": true },
+      { "id": "outer-activewear", "name": "Outer & Activewear", "desc": "Vest, Jacket & Sportwear", "active": true },
+      { "id": "tas-studio", "name": "Tas Kienka Studio", "desc": "Shoulder, Sling & Tote Bag", "active": true },
+      { "id": "sepatu-studio", "name": "Sepatu Kienka Studio", "desc": "Flat Shoes Nyaman", "active": true },
+      { "id": "hijab-ibadah", "name": "Hijab & Prayer Set", "desc": "Hijab Paris, Mukena & Sarung", "active": true }
+    ],
+    "products": [
+      {
+        "id": "meica-tartan-shirt",
+        "active": true,
+        "category": "atasan",
+        "name": "Meica Tartan Shirt",
+        "tag": "Best Seller",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Kemeja motif tartan berpadu detail bordir floral yang rapi dan sopan — adem dipakai seharian ke kantor maupun acara santai.",
+        "image": "./assets/prod-meica-tartan.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok warna & size Meica Tartan Shirt yang ready di Gerai Thamrin 57 hari ini ya Kak."
+      },
+      {
+        "id": "hyeri-zipper-stripe",
+        "active": true,
+        "category": "atasan",
+        "name": "Hyeri Zipper Stripe Shirt",
+        "tag": "Favorit",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Atasan stripe oversize dengan aksen resleting depan dan bordir halus — potongan longgar yang jatuh rapi tanpa terasa ketat.",
+        "image": "./assets/prod-hyeri-zipper.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Apakah Hyeri Zipper Stripe Shirt tersedia hari ini di Gerai Thamrin 57? Boleh info pilihan warna & sizenya Kak."
+      },
+      {
+        "id": "levisa-ruffle-embroidery",
+        "active": true,
+        "category": "atasan",
+        "name": "Levisa Ruffle Embroidery",
+        "tag": "New Arrival",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Kemeja garis vertikal dengan taburan bordir bunga manis — mudah dipadukan dengan celana kantor maupun rok polos.",
+        "image": "./assets/prod-levisa-ruffle.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh cek stok warna & size Levisa Ruffle Embroidery di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "cesya-daily-shirt",
+        "active": true,
+        "category": "atasan",
+        "name": "Cesya Daily Shirt",
+        "tag": "Daily Chic",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Atasan lengan panjang printed yang lembut dan ringan untuk tampilan santai rapi bersama keluarga atau arisan.",
+        "image": "./assets/prod-cesya-daily.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Saya tertarik dengan Cesya Daily Shirt, boleh cek warna & size yang ready di gerai hari ini Kak?"
+      },
+      {
+        "id": "luna-barrel-milktea",
+        "active": true,
+        "category": "bawahan",
+        "name": "Luna Barrel Pants — Milk Tea",
+        "tag": "Best Seller",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Celana panjang super soft potongan barrel yang memberi siluet jenjang dan sangat nyaman dicoba langsung di fitting room.",
+        "image": "./assets/prod-luna-milktea.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok & ukuran Luna Barrel Pants warna Milk Tea di Gerai Thamrin 57 hari ini Kak."
+      },
+      {
+        "id": "luna-barrel-espresso",
+        "active": true,
+        "category": "bawahan",
+        "name": "Luna Barrel Pants — Espresso",
+        "tag": "Office Look",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Warna cokelat espresso yang elegan dan mudah dipadukan untuk kerja maupun hangout — cek jatuhnya langsung di gerai.",
+        "image": "./assets/prod-luna-espresso.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Apakah Luna Barrel Pants warna Espresso ready hari ini di gerai? Boleh info sizenya Kak."
+      },
+      {
+        "id": "outer-knit-daily",
+        "active": true,
+        "category": "outer-activewear",
+        "name": "Outer Jacket & Knitwear Set",
+        "tag": "Rekomendasi",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Pilihan outer, jaket kasual, dan knitwear warna earth-tone yang hangat dan rapi untuk agenda perjalanan maupun kantor.",
+        "image": "./assets/prod-outer-knit.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Boleh info pilihan Outer Jacket & Knitwear yang ready di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "sera-stripe-longsleeve",
+        "active": true,
+        "category": "atasan",
+        "name": "Sera Stripe Longsleeve",
+        "tag": "Smart Casual",
+        "status": "Cek Stok Gerai",
+        "price": "",
+        "summary": "Atasan motif garis klasik dengan bahan nyaman dan tidak menerawang — favorit untuk gaya harian praktis.",
+        "image": "./assets/prod-sera-stripe.jpg",
+        "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok warna & size Sera Stripe Longsleeve yang ready di gerai hari ini ya Kak."
+      }
+    ]
+  },
+  "lookbook": {
+    "enabled": false,
+    "eyebrow": "GALERI SUASANA",
+    "heading": "Inspirasi Padu Padan",
     "items": [
       {
         "id": "look-1",

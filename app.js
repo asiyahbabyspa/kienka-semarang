@@ -10,6 +10,7 @@
   const sourceCode = rawSrc || 'IG-BIO';
 
   let currentConfig = null;
+  let activeCategory = 'all';
 
   const ICONS = {
     whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.23-.38a9.84 9.84 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 6.99c0 5.46-4.44 9.9-9.89 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>',
@@ -63,7 +64,6 @@
     return '#';
   }
 
-  // Lightweight analytics beacon
   function trackEvent(event, target) {
     if (params.get('preview') === '1') return;
     const payload = JSON.stringify({ event, target, source: sourceCode });
@@ -79,7 +79,6 @@
     }
   }
 
-  // Toast helper
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
   function showToast(message) {
@@ -126,10 +125,13 @@
   const qrModalImg = document.getElementById('qrModalImg');
   const qrModalLink = document.getElementById('qrModalLink');
 
-  const lookModal = document.getElementById('lookModal');
-  const lookModalImg = document.getElementById('lookModalImg');
-  const lookModalTitle = document.getElementById('lookModalTitle');
-  const lookModalWa = document.getElementById('lookModalWa');
+  const prodModal = document.getElementById('productModal');
+  const prodModalImg = document.getElementById('prodModalImg');
+  const prodModalBadges = document.getElementById('prodModalBadges');
+  const prodModalTitle = document.getElementById('prodModalTitle');
+  const prodModalPrice = document.getElementById('prodModalPrice');
+  const prodModalDesc = document.getElementById('prodModalDesc');
+  const prodModalWa = document.getElementById('prodModalWa');
 
   function openModal(modal) {
     if (!modal) return;
@@ -138,14 +140,14 @@
   }
 
   function closeAllModals() {
-    [qrModal, lookModal].forEach((m) => {
+    [qrModal, prodModal].forEach((m) => {
       if (m) m.hidden = true;
     });
     document.body.style.overflow = '';
   }
 
   document.querySelectorAll('[data-close-modal]').forEach((btn) => btn.addEventListener('click', closeAllModals));
-  [qrModal, lookModal].forEach((modal) => {
+  [qrModal, prodModal].forEach((modal) => {
     if (!modal) return;
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeAllModals();
@@ -165,7 +167,7 @@
         : 'Kienka Store Semarang';
       const shareData = {
         title,
-        text: `Link resmi ${title} — Admin WA, Grup Kienka Mates Semarang, & Google Maps Gerai Thamrin 57`,
+        text: `Link resmi ${title} — Admin WA, Promo Saat Ini, Katalog Produk & Google Maps Gerai Thamrin 57`,
         url: window.location.origin + window.location.pathname,
       };
       if (navigator.share) {
@@ -180,7 +182,6 @@
     });
   }
 
-  // Global delegated click tracking for tracked links
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-track]');
     if (a) {
@@ -188,18 +189,126 @@
     }
   });
 
+  function renderCatalogGrid(catalog) {
+    const pillsEl = document.getElementById('categoryPills');
+    const gridEl = document.getElementById('catalogGrid');
+    if (!pillsEl || !gridEl) return;
+
+    const cats = (catalog.categories || []).filter((c) => c.active !== false);
+    const products = (catalog.products || []).filter((p) => p.active !== false);
+    const catMap = Object.fromEntries(cats.map((c) => [c.id, c]));
+
+    const counts = {};
+    for (const p of products) counts[p.category] = (counts[p.category] || 0) + 1;
+
+    pillsEl.innerHTML = [
+      `<button type="button" class="cat-pill ${activeCategory === 'all' ? 'is-active' : ''}" data-cat="all" role="tab" aria-selected="${activeCategory === 'all'}">Semua <span class="cat-count">(${products.length})</span></button>`,
+      ...cats.map((c) => {
+        const cnt = counts[c.id] || 0;
+        const isAct = activeCategory === c.id;
+        return `<button type="button" class="cat-pill ${isAct ? 'is-active' : ''}" data-cat="${esc(c.id)}" role="tab" aria-selected="${isAct}">${esc(c.name)}${cnt ? ` <span class="cat-count">(${cnt})</span>` : ''}</button>`;
+      }),
+    ].join('');
+
+    pillsEl.querySelectorAll('.cat-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        if (activeCategory !== 'all') {
+          trackEvent('click', `kategori:${activeCategory}`);
+        }
+        renderCatalogGrid(catalog);
+      });
+    });
+
+    const filtered = activeCategory === 'all'
+      ? products
+      : products.filter((p) => p.category === activeCategory);
+
+    if (filtered.length === 0) {
+      const catInfo = catMap[activeCategory];
+      const catName = catInfo ? catInfo.name : 'Koleksi Ini';
+      const catDesc = catInfo?.desc ? ` (${catInfo.desc})` : '';
+      const waHref = buildWaUrl(
+        `Halo Minki Kienka Semarang! Boleh info pilihan & stok kategori ${catName}${catDesc} yang ready di Gerai Thamrin 57 hari ini ya Kak?`,
+        `CAT-${activeCategory.toUpperCase().slice(0, 12)}`
+      );
+      gridEl.innerHTML = `<div class="cat-empty-box">
+        <h4>Koleksi ${esc(catName)} di Gerai Thamrin 57</h4>
+        <p>${esc(catInfo?.desc ? `${catInfo.desc} — ` : '')}Stok model &amp; warna kategori ini terus berganti di gerai. Tanyakan foto &amp; ketersediaan hari ini langsung ke Minki ya Kak!</p>
+        <a class="promo-cta" data-track="kategori-wa:${esc(activeCategory)}" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">Tanya Stok ${esc(catName)} via WA &#8599;</a>
+      </div>`;
+      return;
+    }
+
+    gridEl.innerHTML = filtered.map((prod) => {
+      const catName = catMap[prod.category]?.name || prod.category;
+      return `<button type="button" class="prod-card" data-prod-id="${esc(prod.id)}">
+        <div class="prod-img-wrap">
+          <img src="${esc(prod.image || './assets/gerai-kienka-semarang.jpg')}" alt="${esc(prod.name)}" loading="lazy" />
+          ${prod.tag ? `<span class="prod-tag">${esc(prod.tag)}</span>` : ''}
+        </div>
+        <div class="prod-info">
+          <span class="prod-cat">${esc(catName)}</span>
+          <span class="prod-name">${esc(prod.name)}</span>
+          <div class="prod-meta-row">
+            ${prod.price ? `<span class="prod-price">${esc(prod.price)}</span>` : `<span class="prod-status">${esc(prod.status || 'Cek Stok Gerai')}</span>`}
+          </div>
+        </div>
+      </button>`;
+    }).join('');
+
+    gridEl.querySelectorAll('.prod-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const prod = products.find((x) => x.id === card.dataset.prodId);
+        if (!prod) return;
+        const catName = catMap[prod.category]?.name || prod.category;
+        trackEvent('click', `produk:${prod.name}`);
+
+        if (prodModalImg) {
+          prodModalImg.src = prod.image || './assets/gerai-kienka-semarang.jpg';
+          prodModalImg.alt = prod.name;
+        }
+        if (prodModalBadges) {
+          prodModalBadges.innerHTML = [
+            `<span class="kicker-tag tag-rose">${esc(catName)}</span>`,
+            prod.tag ? `<span class="kicker-tag tag-butter">${esc(prod.tag)}</span>` : '',
+            prod.status ? `<span class="kicker-tag tag-mint">${esc(prod.status)}</span>` : '',
+          ].filter(Boolean).join('');
+        }
+        if (prodModalTitle) prodModalTitle.textContent = prod.name;
+        if (prodModalPrice) {
+          if (prod.price) {
+            prodModalPrice.textContent = prod.price;
+            prodModalPrice.hidden = false;
+          } else {
+            prodModalPrice.hidden = true;
+          }
+        }
+        if (prodModalDesc) {
+          prodModalDesc.textContent = prod.summary || 'Stok warna & ukuran di rak Gerai Thamrin 57 diperbarui setiap pagi. Tanyakan ke Minki sebelum berkunjung ya Kak.';
+        }
+        if (prodModalWa) {
+          prodModalWa.dataset.track = `produk-wa:${prod.name}`;
+          prodModalWa.href = buildWaUrl(
+            prod.waMessage || `Halo Minki Kienka Semarang! Saya mau tanya stok & size ${prod.name} yang ready di Gerai Thamrin 57 hari ini ya Kak.`,
+            'KATALOG'
+          );
+        }
+        openModal(prodModal);
+      });
+    });
+  }
+
   function renderPage(cfg) {
     currentConfig = cfg;
     const p = cfg.profile || {};
 
-    // Top badge & header
     const badgeEl = document.getElementById('storeBadgeText');
     if (badgeEl) badgeEl.textContent = p.badge || 'OFFICIAL STORE SEMARANG';
 
     const titleEl = document.getElementById('brandTitle');
-    if (titleEl) {
-      titleEl.innerHTML = `${esc(p.titleMain || 'Kienka Store')} <em>${esc(p.titleItalic || 'Semarang')}</em>`;
-    }
+    if (titleEl) titleEl.innerHTML = `${esc(p.titleMain || 'Kienka Store')} <em>${esc(p.titleItalic || 'Semarang')}</em>`;
+
     const handleEl = document.getElementById('brandHandle');
     if (handleEl) handleEl.textContent = p.handle || '@kienka.semarang';
 
@@ -221,7 +330,7 @@
       chipsEl.innerHTML = p.trustChips.map((c) => `<span>${esc(c)}</span>`).join('');
     }
 
-    // Announcement banner
+    // Announcement
     const annSlot = document.getElementById('announcementSlot');
     if (annSlot) {
       const ann = cfg.announcement || {};
@@ -256,7 +365,7 @@
     if (capLeft) capLeft.textContent = p.heroCaptionLeft || '';
     if (capRight) capRight.textContent = p.heroCaptionRight || '';
 
-    // Primary Links Stack
+    // Links
     const linksContainer = document.getElementById('linksContainer');
     if (linksContainer && Array.isArray(cfg.links)) {
       const activeLinks = cfg.links.filter((l) => l.active !== false);
@@ -264,7 +373,7 @@
         const theme = ['berry', 'mint', 'sky', 'butter', 'rose'].includes(l.theme) ? l.theme : 'rose';
         const tagClass = theme === 'berry' ? 'tag-light' : `tag-${theme}`;
         const href = l.type === 'whatsapp'
-          ? buildWaUrl(l.waMessage || `Halo Minki Kienka Semarang!`, l.intentCode || l.id)
+          ? buildWaUrl(l.waMessage || 'Halo Minki Kienka Semarang!', l.intentCode || l.id)
           : safeHref(l.url);
         const iconSvg = ICONS[l.icon] || ICONS.link;
         const trackKey = l.id || l.title;
@@ -273,7 +382,7 @@
         if (Array.isArray(l.quickTopics) && l.quickTopics.length > 0 && theme === 'berry') {
           topicsHtml = `<div class="quick-topics" aria-label="Pilih topik chat cepat">${l.quickTopics
             .map((t) => {
-              const tHref = buildWaUrl(t.msg || `Halo Minki!`, t.intent || 'TOPIC');
+              const tHref = buildWaUrl(t.msg || 'Halo Minki!', t.intent || 'TOPIC');
               return `<a class="topic-pill" data-track="topic:${esc(t.intent || t.label)}" href="${esc(tHref)}" target="_blank" rel="noopener noreferrer">${esc(t.label)}</a>`;
             })
             .join('')}</div>`;
@@ -315,7 +424,6 @@
         </div>`;
       }).join('');
 
-      // Bind dynamic sub-bar buttons
       linksContainer.querySelectorAll('.js-open-qr').forEach((btn) => {
         btn.addEventListener('click', () => {
           const item = activeLinks.find((x) => x.id === btn.dataset.linkId);
@@ -338,18 +446,77 @@
       });
     }
 
-    // Lookbook section
+    // PROMO SAAT INI
+    const promoSec = document.getElementById('promoSection');
+    const promoList = document.getElementById('promoList');
+    const navPromo = document.getElementById('navPromoLink');
+    const promos = cfg.promos || {};
+    const activePromos = (promos.items || []).filter((pr) => pr.active !== false);
+    if (promoSec && promoList) {
+      if (promos.enabled !== false && activePromos.length > 0) {
+        promoSec.hidden = false;
+        if (navPromo) navPromo.hidden = false;
+        const pe = document.getElementById('promoEyebrow');
+        const ph = document.getElementById('promoHeading');
+        if (pe) pe.textContent = promos.eyebrow || 'PROMO SAAT INI';
+        if (ph) ph.textContent = promos.heading || 'Penawaran Resmi Gerai Semarang';
+
+        promoList.innerHTML = activePromos.map((pr) => {
+          const href = pr.ctaType === 'url'
+            ? safeHref(pr.ctaUrl)
+            : buildWaUrl(pr.waMessage || `Halo Minki Kienka Semarang! Saya mau tanya detail promo "${pr.title}" ya Kak.`, 'PROMO');
+          return `<div class="promo-card">
+            ${pr.image ? `<div class="promo-media">
+              <img src="${esc(pr.image)}" alt="${esc(pr.title)}" loading="lazy" />
+              ${pr.badge ? `<span class="promo-badge-float">${esc(pr.badge)}</span>` : ''}
+            </div>` : ''}
+            <div class="promo-body">
+              ${!pr.image && pr.badge ? `<div style="margin-bottom:6px"><span class="kicker-tag tag-rose">${esc(pr.badge)}</span></div>` : ''}
+              <h4>${esc(pr.title)}</h4>
+              ${pr.description ? `<p>${esc(pr.description)}</p>` : ''}
+              <a class="promo-cta" data-track="promo:${esc(pr.id || pr.title)}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(pr.ctaLabel || 'Tanya Promo via WA')} &#8599;</a>
+            </div>
+          </div>`;
+        }).join('');
+      } else {
+        promoSec.hidden = true;
+        if (navPromo) navPromo.hidden = true;
+      }
+    }
+
+    // PILIHAN KATALOG PRODUK
+    const catSec = document.getElementById('catalogSection');
+    const navCat = document.getElementById('navCatalogLink');
+    const catalog = cfg.catalog || {};
+    if (catSec) {
+      if (catalog.enabled !== false && ((catalog.categories || []).length > 0 || (catalog.products || []).length > 0)) {
+        catSec.hidden = false;
+        if (navCat) navCat.hidden = false;
+        const ce = document.getElementById('catalogEyebrow');
+        const ch = document.getElementById('catalogHeading');
+        const cn = document.getElementById('catalogNote');
+        if (ce) ce.textContent = catalog.eyebrow || 'PILIHAN KATALOG PRODUK';
+        if (ch) ch.textContent = catalog.heading || 'Jelajahi Kategori & Koleksi Kienka';
+        if (cn) cn.textContent = catalog.note || '';
+        renderCatalogGrid(catalog);
+      } else {
+        catSec.hidden = true;
+        if (navCat) navCat.hidden = true;
+      }
+    }
+
+    // Optional Lookbook
     const lbSec = document.getElementById('lookbookSection');
     const lbGrid = document.getElementById('lookbookGrid');
     const lb = cfg.lookbook || {};
     if (lbSec && lbGrid) {
       const items = (lb.items || []).filter((i) => i.active !== false && i.image);
-      if (lb.enabled !== false && items.length > 0) {
+      if (lb.enabled === true && items.length > 0) {
         lbSec.hidden = false;
         const eb = document.getElementById('lookbookEyebrow');
         const hd = document.getElementById('lookbookHeading');
-        if (eb) eb.textContent = lb.eyebrow || 'INSPIRASI GAYA';
-        if (hd) hd.textContent = lb.heading || 'Intip Pilihan Koleksi di Gerai';
+        if (eb) eb.textContent = lb.eyebrow || 'GALERI SUASANA';
+        if (hd) hd.textContent = lb.heading || 'Inspirasi Padu Padan';
 
         lbGrid.innerHTML = items.map((item) => `
           <button type="button" class="look-item" data-id="${esc(item.id)}">
@@ -363,15 +530,19 @@
             const item = items.find((x) => x.id === btn.dataset.id);
             if (!item) return;
             trackEvent('click', `lookbook:${item.label}`);
-            if (lookModalImg) {
-              lookModalImg.src = item.image;
-              lookModalImg.alt = item.title;
+            if (prodModalImg) {
+              prodModalImg.src = item.image;
+              prodModalImg.alt = item.title;
             }
-            if (lookModalTitle) lookModalTitle.textContent = item.title;
-            if (lookModalWa) {
-              lookModalWa.href = buildWaUrl(item.waMessage || `Halo Minki! Saya mau tanya stok ${item.title} di Kienka Semarang ya Kak.`, 'LOOKBOOK');
+            if (prodModalBadges) prodModalBadges.innerHTML = `<span class="kicker-tag tag-rose">${esc(item.label)}</span>`;
+            if (prodModalTitle) prodModalTitle.textContent = item.title;
+            if (prodModalPrice) prodModalPrice.hidden = true;
+            if (prodModalDesc) prodModalDesc.textContent = 'Stok warna & ukuran di rak Gerai Thamrin 57 diperbarui setiap pagi. Tanyakan langsung ke Minki sebelum berkunjung ya Kak.';
+            if (prodModalWa) {
+              prodModalWa.dataset.track = `lookbook-wa:${item.label}`;
+              prodModalWa.href = buildWaUrl(item.waMessage || `Halo Minki! Saya mau tanya stok ${item.title} di Kienka Semarang ya Kak.`, 'LOOKBOOK');
             }
-            openModal(lookModal);
+            openModal(prodModal);
           });
         });
       } else {
