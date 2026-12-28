@@ -81,24 +81,49 @@
 
         <!-- Quick Jump Pills -->
         <nav class="quick-nav" aria-label="Navigasi cepat">
-          <a href="#layanan">Layanan &amp; WA</a>
-          <a href="#promoSection" id="navPromoLink">Promo Saat Ini</a>
           <a href="#catalogSection" id="navCatalogLink">Katalog Produk</a>
+          <a href="#promoSection" id="navPromoLink">Promo Saat Ini</a>
+          <a href="#layanan">WA &amp; Maps</a>
           <a href="#sosmed">Sosmed</a>
         </nav>
       </header>
 
-      <!-- Hero Store Polaroid Banner -->
-      <figure class="store-polaroid" id="heroPolaroid">
-        <img id="heroImg" src="./assets/gerai-kienka-semarang.jpg" alt="Suasana hangat Gerai Kienka Store Semarang di Jl. MH Thamrin No. 57" loading="eager" width="1080" height="985" />
-        <figcaption>
-          <span class="cap-left" id="heroCapLeft">Gerai Jl. MH Thamrin No. 57</span>
-          <span class="cap-right" id="heroCapRight">Kienka Mates &#9829;</span>
-        </figcaption>
-      </figure>
+      <!-- PILIHAN KATALOG PRODUK PER KATEGORI (Utama di Atas) -->
+      <section class="content-block content-block-top" id="catalogSection" hidden aria-label="Pilihan Katalog Produk">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" id="catalogEyebrow">PILIHAN KATALOG PRODUK</span>
+            <h3 id="catalogHeading">Jelajahi Kategori &amp; Koleksi Kienka</h3>
+          </div>
+        </div>
+        <p class="section-note" id="catalogNote"></p>
 
-      <!-- Primary Link Stack -->
-      <section class="links-section" id="layanan" aria-label="Pilihan Layanan &amp; Tautan Resmi">
+        <!-- Interactive Category Filter Pills -->
+        <div class="cat-pills" id="categoryPills" role="tablist" aria-label="Filter kategori produk"></div>
+
+        <!-- Product Grid -->
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+
+      <!-- PROMO SAAT INI -->
+      <section class="content-block" id="promoSection" hidden aria-label="Promo Saat Ini">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" id="promoEyebrow">PROMO SAAT INI</span>
+            <h3 id="promoHeading">Penawaran Resmi Gerai Semarang</h3>
+          </div>
+        </div>
+        <div class="promo-stack" id="promoList"></div>
+      </section>
+
+      <!-- Primary Link Stack (WA Admin, Grup WA, Google Maps, Titip Keep) -->
+      <section class="content-block" id="layanan" aria-label="Pilihan Layanan &amp; Tautan Resmi">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">LAYANAN, WA &amp; LOKASI</span>
+            <h3>Hubungi Admin &amp; Kunjungi Gerai</h3>
+          </div>
+        </div>
         <div id="linksContainer" class="links-section">
           <div class="action-card card-berry">
             <a class="card-main-link js-wa-link" data-track="wa-admin"
@@ -117,33 +142,14 @@
         </div>
       </section>
 
-      <!-- PROMO SAAT INI -->
-      <section class="content-block" id="promoSection" hidden aria-label="Promo Saat Ini">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow" id="promoEyebrow">PROMO SAAT INI</span>
-            <h3 id="promoHeading">Penawaran Resmi Gerai Semarang</h3>
-          </div>
-        </div>
-        <div class="promo-stack" id="promoList"></div>
-      </section>
-
-      <!-- PILIHAN KATALOG PRODUK PER KATEGORI -->
-      <section class="content-block" id="catalogSection" hidden aria-label="Pilihan Katalog Produk">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow" id="catalogEyebrow">PILIHAN KATALOG PRODUK</span>
-            <h3 id="catalogHeading">Jelajahi Kategori &amp; Koleksi Kienka</h3>
-          </div>
-        </div>
-        <p class="section-note" id="catalogNote"></p>
-
-        <!-- Interactive Category Filter Pills -->
-        <div class="cat-pills" id="categoryPills" role="tablist" aria-label="Filter kategori produk"></div>
-
-        <!-- Product Grid -->
-        <div class="catalog-grid" id="catalogGrid"></div>
-      </section>
+      <!-- Hero Store Polaroid Banner -->
+      <figure class="store-polaroid store-polaroid-lower" id="heroPolaroid">
+        <img id="heroImg" src="./assets/gerai-kienka-semarang.jpg" alt="Suasana hangat Gerai Kienka Store Semarang di Jl. MH Thamrin No. 57" loading="lazy" width="1080" height="985" />
+        <figcaption>
+          <span class="cap-left" id="heroCapLeft">Gerai Jl. MH Thamrin No. 57</span>
+          <span class="cap-right" id="heroCapRight">Kienka Mates &#9829;</span>
+        </figcaption>
+      </figure>
 
       <!-- Optional Extra Lookbook Section (toggleable in /admin) -->
       <section class="content-block" id="lookbookSection" hidden aria-label="Galeri Inspirasi">

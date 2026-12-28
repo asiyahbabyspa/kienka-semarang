@@ -627,6 +627,17 @@ body {
   border-top: 1.5px dashed rgba(157, 66, 108, 0.18);
 }
 
+.content-block-top {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1.5px solid rgba(157, 66, 108, 0.14);
+}
+
+.store-polaroid-lower {
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
 .content-block[hidden] {
   display: none;
 }
