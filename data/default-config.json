@@ -1,0 +1,184 @@
+{
+  "updatedAt": "2026-12-28T08:00:00.000Z",
+  "profile": {
+    "badge": "OFFICIAL STORE SEMARANG",
+    "titleMain": "Kienka Store",
+    "titleItalic": "Semarang",
+    "handle": "@kienka.semarang",
+    "bio": "Koleksi modest fashion favorit kini bisa **dicoba langsung di gerai** — nyaman fitting, tanya size cepat lewat Admin WA, atau kirim instan dalam kota Semarang.",
+    "trustChips": [
+      "Fitting Langsung di Gerai",
+      "Kurir Instan Semarang",
+      "Konsultasi Size & Styling"
+    ],
+    "heroImage": "./assets/gerai-kienka-semarang.jpg",
+    "heroCaptionLeft": "Gerai Jl. MH Thamrin No. 57",
+    "heroCaptionRight": "Kienka Mates ♥",
+    "whatsappNumber": "6285117317117",
+    "whatsappDisplay": "0851-1731-7117",
+    "storeAddress": "Jl. MH Thamrin No. 57, Miroto, Kec. Semarang Tengah, Kota Semarang, Jawa Tengah 50134",
+    "openingHours": "",
+    "footerBrand": "KIENKA STORE SEMARANG",
+    "footerNote": "Pemesanan resmi hanya melalui Gerai Thamrin 57 & Admin WhatsApp resmi kami."
+  },
+  "announcement": {
+    "enabled": false,
+    "badge": "INFO GERAI",
+    "text": "",
+    "url": ""
+  },
+  "links": [
+    {
+      "id": "wa-admin",
+      "active": true,
+      "theme": "berry",
+      "icon": "whatsapp",
+      "kicker": "RESPON CEPAT ADMIN",
+      "title": "Chat Admin WhatsApp Semarang",
+      "subtitle": "Tanya stok size, konsultasi padu padan, & pesan kurir instan • 0851-1731-7117",
+      "type": "whatsapp",
+      "url": "",
+      "waMessage": "Halo Minki Kienka Semarang! Boleh bantu cek ketersediaan koleksi dan size yang ready di Gerai Thamrin 57 hari ini ya Kak?",
+      "intentCode": "CEK-STOK",
+      "quickTopics": [
+        {
+          "label": "Cek Stok & Size",
+          "intent": "TANYA-SIZE",
+          "msg": "Halo Minki! Saya mau tanya stok produk dan size yang ready hari ini di Kienka Semarang ya Kak."
+        },
+        {
+          "label": "Order Kurir Instan",
+          "intent": "KURIR-INSTAN",
+          "msg": "Halo Minki! Saya mau order dari Kienka Semarang untuk pengiriman kurir instan dalam kota hari ini ya Kak."
+        },
+        {
+          "label": "Tanya Jam Buka",
+          "intent": "JAM-BUKA",
+          "msg": "Halo Minki! Boleh info jam buka Gerai Kienka Thamrin 57 hari ini ya Kak? Saya rencana mau mampir."
+        }
+      ],
+      "subNote": "",
+      "subAction": "",
+      "qrImage": "",
+      "qrTitle": "",
+      "qrDesc": ""
+    },
+    {
+      "id": "grup-wa",
+      "active": true,
+      "theme": "mint",
+      "icon": "group",
+      "kicker": "KOMUNITAS RESMI • 40+ ANGGOTA",
+      "title": "Gabung Grup WA Kienka Mates Semarang",
+      "subtitle": "Intip koleksi baru duluan, update restock size pagi hari, & undangan acara gerai.",
+      "type": "url",
+      "url": "https://chat.whatsapp.com/K16uWvkLWI59cKBkx69ttg?s=sh&p=a&iam=2",
+      "waMessage": "",
+      "intentCode": "GRUP-WA",
+      "quickTopics": [],
+      "subNote": "Gratis & khusus info resmi gerai Semarang",
+      "subAction": "qr",
+      "qrImage": "./assets/qr-grup-wa.png",
+      "qrTitle": "Scan QR Kienka Mates Semarang",
+      "qrDesc": "Arahkan kamera HP atau fitur scan WhatsApp untuk langsung masuk ke grup resmi gerai Semarang."
+    },
+    {
+      "id": "maps-gerai",
+      "active": true,
+      "theme": "sky",
+      "icon": "pin",
+      "kicker": "KUNJUNGI GERAI OFFLINE",
+      "title": "Arah Google Maps — Kienka Semarang",
+      "subtitle": "Jl. MH Thamrin No. 57, Miroto, Kec. Semarang Tengah, Kota Semarang 50134",
+      "type": "url",
+      "url": "https://www.google.com/maps/search/?api=1&query=KIENKA+STORE+SEMARANG+Jl.+MH+Thamrin+No.57+Miroto+Semarang+Tengah",
+      "waMessage": "",
+      "intentCode": "MAPS",
+      "quickTopics": [],
+      "subNote": "Bisa fitting langsung di lokasi",
+      "subAction": "copy-address",
+      "qrImage": "",
+      "qrTitle": "",
+      "qrDesc": ""
+    },
+    {
+      "id": "keep-gerai",
+      "active": true,
+      "theme": "butter",
+      "icon": "bag",
+      "kicker": "LAYANAN PERSONAL CONCIERGE",
+      "title": "Titip Sisihkan Koleksi untuk Dicoba",
+      "subtitle": "Biar tidak kehabisan size di rak, minta Minki cek & siapkan barang sebelum Kakak datang.",
+      "type": "whatsapp",
+      "url": "",
+      "waMessage": "Halo Minki Kienka Semarang! Saya mau titip cek stok dan sisihkan koleksi favorit biar bisa langsung dicoba saat datang ke Gerai Thamrin 57 hari ini ya Kak.",
+      "intentCode": "KEEP-GERAI",
+      "quickTopics": [],
+      "subNote": "",
+      "subAction": "",
+      "qrImage": "",
+      "qrTitle": "",
+      "qrDesc": ""
+    }
+  ],
+  "lookbook": {
+    "enabled": true,
+    "eyebrow": "INSPIRASI GAYA",
+    "heading": "Intip Pilihan Koleksi di Gerai",
+    "items": [
+      {
+        "id": "look-1",
+        "active": true,
+        "label": "Daily Chic",
+        "title": "Daily Chic & Knitwear Set",
+        "image": "./assets/koleksi-01.jpg",
+        "waMessage": "Halo Minki! Saya lihat inspirasi gaya Daily Chic & Knitwear Set di Link Bio Kienka Semarang. Apakah koleksinya ready di Gerai Thamrin 57 hari ini Kak?"
+      },
+      {
+        "id": "look-2",
+        "active": true,
+        "label": "Smart Casual",
+        "title": "Smart Casual Stripe Shirt",
+        "image": "./assets/koleksi-02.jpg",
+        "waMessage": "Halo Minki! Saya lihat inspirasi Smart Casual Stripe Shirt di Link Bio Kienka Semarang. Boleh info ketersediaan stok dan sizenya hari ini Kak?"
+      },
+      {
+        "id": "look-3",
+        "active": true,
+        "label": "Office Look",
+        "title": "Office & Weekend Look",
+        "image": "./assets/koleksi-03.jpg",
+        "waMessage": "Halo Minki! Saya lihat inspirasi Office & Weekend Look di Link Bio Kienka Semarang. Boleh bantu cek ketersediaan koleksi & sizenya di gerai hari ini Kak?"
+      }
+    ]
+  },
+  "socials": [
+    {
+      "id": "ig",
+      "active": true,
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/kienka.semarang/"
+    },
+    {
+      "id": "threads",
+      "active": true,
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://www.threads.com/@kienka.semarang"
+    },
+    {
+      "id": "fb",
+      "active": true,
+      "platform": "facebook",
+      "label": "Facebook",
+      "url": "https://web.facebook.com/profile.php?id=61598002111900"
+    }
+  ],
+  "collab": {
+    "enabled": true,
+    "prefix": "Kreator Lokal Semarang?",
+    "cta": "Ajukan Kolaborasi Visit Gerai",
+    "waMessage": "Halo Tim Kienka Store Semarang! Saya kreator lokal Semarang, ingin tanya info kolaborasi visit Gerai Thamrin 57 ya Kak."
+  }
+}

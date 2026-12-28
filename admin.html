@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Panel — Kienka Store Semarang Link Bio</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="adm-header">
+    <div class="adm-header-inner">
+      <div class="adm-brand">
+        <div class="adm-logo" aria-hidden="true">
+          <svg viewBox="0 0 200 200" fill="none">
+            <g stroke="#FFFFFF" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M 105.5 16.2 A 84 84 0 0 1 183.8 94.5 C 146 92, 108 54, 105.5 16.2 Z" transform="rotate(0 100 100)"/>
+              <path d="M 105.5 16.2 A 84 84 0 0 1 183.8 94.5 C 146 92, 108 54, 105.5 16.2 Z" transform="rotate(90 100 100)"/>
+              <path d="M 105.5 16.2 A 84 84 0 0 1 183.8 94.5 C 146 92, 108 54, 105.5 16.2 Z" transform="rotate(180 100 100)"/>
+              <path d="M 105.5 16.2 A 84 84 0 0 1 183.8 94.5 C 146 92, 108 54, 105.5 16.2 Z" transform="rotate(270 100 100)"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1>Admin Link Bio <em>Kienka Semarang</em></h1>
+          <p>Kelola tombol, jam buka, foto koleksi, &amp; pantau klik secara langsung</p>
+        </div>
+      </div>
+
+      <div class="adm-header-actions" id="headerActions" hidden>
+        <a class="btn btn-ghost-light" href="./?preview=1" target="_blank" rel="noopener noreferrer">Lihat Web Live &#8599;</a>
+        <button type="button" class="btn btn-ghost-light" id="btnLogout">Keluar</button>
+      </div>
+    </div>
+
+    <nav class="adm-tabs" id="tabNav" hidden aria-label="Menu Admin">
+      <button type="button" class="tab-btn is-active" data-tab="analytics">Analitik &amp; UTM</button>
+      <button type="button" class="tab-btn" data-tab="links">Tombol Link</button>
+      <button type="button" class="tab-btn" data-tab="profile">Profil &amp; Gerai</button>
+      <button type="button" class="tab-btn" data-tab="lookbook">Lookbook</button>
+      <button type="button" class="tab-btn" data-tab="socials">Sosmed &amp; Kreator</button>
+      <button type="button" class="tab-btn" data-tab="system">Pagar &amp; Backup</button>
+    </nav>
+  </header>
+
+  <!-- Login Screen -->
+  <main class="adm-main">
+    <section class="login-card" id="loginView">
+      <div class="login-badge">AREA PENGELOLAAN RESMI</div>
+      <h2>Masuk Panel Admin</h2>
+      <p class="muted">Masukkan kata sandi admin Kienka Store Semarang untuk memperbarui tombol, foto, dan melihat statistik klik.</p>
+      <form id="loginForm" autocomplete="off">
+        <label class="field">
+          <span>Kata Sandi Admin</span>
+          <div class="pass-wrap">
+            <input type="password" id="loginPassword" placeholder="Masukkan kata sandi..." required />
+            <button type="button" class="pass-toggle" id="btnTogglePass" aria-label="Tampilkan sandi">Lihat</button>
+          </div>
+        </label>
+        <div class="alert-error" id="loginError" hidden></div>
+        <button type="submit" class="btn btn-primary btn-block" id="btnLoginSubmit">Masuk ke Panel Admin</button>
+      </form>
+      <p class="login-foot">Kembali ke <a href="./">halaman publik Link Bio &#8594;</a></p>
+    </section>
+
+    <!-- Authenticated App Workspace -->
+    <section id="appView" hidden>
+      <!-- Status / Guardrail Warning Banner -->
+      <div class="alert-error" id="globalError" hidden></div>
+
+      <!-- Dynamic Tab Content -->
+      <div id="tabContent"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Save Bar -->
+  <div class="save-bar" id="saveBar" hidden>
+    <div class="save-bar-inner">
+      <div class="save-bar-info">
+        <span class="dirty-dot"></span>
+        <span>Ada perubahan yang belum ditayangkan</span>
+      </div>
+      <div class="save-bar-actions">
+        <button type="button" class="btn btn-outline" id="btnDiscard">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnSaveAll">Simpan &amp; Tayangkan Live</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Hidden file input for image uploads -->
+  <input type="file" id="hiddenFileInput" accept="image/jpeg,image/png,image/webp" hidden />
+  <input type="file" id="hiddenJsonInput" accept="application/json" hidden />
+
+  <script src="./admin.js" defer></script>
+</body>
+</html>

@@ -1,14 +1,16 @@
-# Kienka Store Semarang — Official Link-in-Bio
+# Kienka Store Semarang — Official Link-in-Bio + Panel Admin
 
-Halaman Link-in-Bio resmi untuk **Kienka Store Semarang** (`@kienka.semarang`), Jl. MH Thamrin No. 57, Miroto, Kec. Semarang Tengah, Kota Semarang.
+Halaman Link-in-Bio resmi untuk **Kienka Store Semarang** (`@kienka.semarang`), Jl. MH Thamrin No. 57, Miroto, Kec. Semarang Tengah, Kota Semarang, lengkap dengan **Panel Admin (`/admin`)**, **Vercel Blob Storage**, dan **Analitik Klik Real-Time**.
 
-## Fitur Utama
-- **Chat Admin WhatsApp (`0851-1731-7117`)** dengan tombol cepat (*Cek Stok & Size*, *Order Kurir Instan*, *Tanya Jam Buka*) + pelacakan sumber otomatis via parameter `?src=` (mis. `?src=STORY`, `?src=ADS`, default `IG-BIO`).
-- **Gabung Grup WA `KIENKA MATES SEMARANG`** lengkap dengan popup **QR Code** yang bisa langsung discan.
-- **Google Maps Gerai Thamrin 57** + tombol 1-tap **Salin Alamat**.
-- **Titip Sisihkan Koleksi (Keep & Try-On)** untuk kenyamanan fitting langsung di gerai.
-- **Mini Lookbook Koleksi Pilihan** dengan preview & tombol tanya stok langsung ke Admin WA.
-- **Tautan Media Sosial Resmi** (Instagram, Threads, Facebook) & ajakan kolaborasi kreator lokal Semarang.
+## Alamat Penting
+- **Halaman Publik Link Bio:** `https://kienka-semarang.vercel.app`
+- **Panel Admin Pengelolaan:** `https://kienka-semarang.vercel.app/admin`
 
-## Deploy
-Proyek statis murni (HTML + CSS + JS) — langsung di-hosting lewat GitHub & Vercel (`https://kienka-semarang.vercel.app`).
+## Fitur Panel Admin (`/admin`)
+- **Login Aman Berbasis Cookie HttpOnly** (`ADMIN_PASSWORD` + `ADMIN_SESSION_SECRET` tersimpan di Vercel Environment Variables).
+- **Analitik Kunjungan & Klik Real-Time** (KPI Kunjungan, Total Klik, CTR, Ranking Tombol, Asal `?src=`, Grafik Tren Harian, & Generator Link UTM).
+- **CRUD Tombol Link** (Tambah tombol WA/URL, ubah tema warna & ikon, aktif/nonaktif, naik/turun urutan, pintasan topik cepat, popup QR Code).
+- **Kelola Profil, Jam Buka & Banner Pengumuman** (ubah jam buka, alamat, nomor WA, bio, nyalakan banner info atas, upload foto gerai langsung ke Vercel Blob CDN).
+- **Kelola Lookbook Koleksi** (upload foto koleksi baru & atur pesan WA tanya stok per foto).
+- **Kelola Media Sosial & Kolaborasi Kreator Lokal**.
+- **Pagar Aturan Otomatis JB Raya** (memblokir kata terlarang seperti nama marketplace, EOS, atau tanggal terlarang sebelum tersimpan) + **Backup/Restore JSON**.

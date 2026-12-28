@@ -20,6 +20,10 @@
   --butter-border: #F3DF9E;
   --butter-accent: #8F6412;
 
+  --rose-bg: #FDF2F7;
+  --rose-border: #ECC5D7;
+  --rose-accent: #9D426C;
+
   --radius-sheet: 28px;
   --radius-card: 20px;
   --shadow-sheet: 0 24px 60px rgba(105, 42, 74, 0.14), 0 2px 10px rgba(105, 42, 74, 0.06);
@@ -212,6 +216,56 @@ body {
   font-weight: 700;
   color: var(--berry);
   letter-spacing: 0.02em;
+}
+
+.hours-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--mint-bg);
+  border: 1px solid var(--mint-border);
+  color: var(--mint-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hours-pill[hidden] {
+  display: none;
+}
+
+/* Optional Announcement Banner */
+.announcement-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFF4E6 0%, #FDECF3 100%);
+  border: 1.5px solid rgba(157, 66, 108, 0.24);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.announcement-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: var(--berry);
+  color: #FFFFFF;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.announcement-text {
+  flex: 1;
+  font-weight: 600;
 }
 
 .brand-bio {
@@ -477,6 +531,24 @@ body {
 .tag-butter {
   background: #FCEEC1;
   color: var(--butter-accent);
+}
+
+/* Rose Card (Custom Soft Pink) */
+.card-rose {
+  background: var(--rose-bg);
+  border: 1.5px solid var(--rose-border);
+  color: #4D2137;
+}
+
+.icon-rose {
+  background: #FFFFFF;
+  color: var(--rose-accent);
+  border: 1px solid var(--rose-border);
+}
+
+.tag-rose {
+  background: #F8DDE9;
+  color: var(--rose-accent);
 }
 
 /* Sub Action Bar inside Mint & Sky Cards */
