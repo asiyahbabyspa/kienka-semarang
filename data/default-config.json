@@ -170,8 +170,8 @@
         "id": "bawahan",
         "name": "Bawahan",
         "desc": "Barrel, Loose & Flared Pants",
-        "sizeInfo": "Pinggang nyaman & potongan longgar. Cek lingkar pinggang, paha & panjang celana tiap model langsung ke Minki.",
-        "sizeChartImage": "",
+        "sizeInfo": "S (LP 74 / HIP 104) • M (LP 80 / HIP 106) • L (LP 86 / HIP 110) • XL (LP 92 / HIP 114) • XXL (LP 100 / HIP 120), P. 102 cm (acuan Aiko Pants).",
+        "sizeChartImage": "./assets/sizechart-bawahan.jpg",
         "active": true
       },
       {
@@ -314,11 +314,11 @@
         "name": "Aiko Loose Pants",
         "tag": "Office Look",
         "status": "Cek Stok Gerai",
-        "sizes": "Cek Size Ready via WA",
+        "sizes": "S (LP 74) • M (80) • L (86) • XL (92) • XXL (100)",
         "price": "",
-        "summary": "Celana panjang kantor potongan loose yang rapi, jatuh lembut, dan tidak sempit saat duduk seharian.",
+        "summary": "Celana panjang potongan loose berbahan Morganth Twill (sedikit melar, berat 495 gr, P. 102 cm). FR 28–32 cm, lingkar paha 68–80 cm.",
         "image": "./assets/prod-aiko-pants.jpg",
-        "waMessage": "Halo Minki Kienka Semarang! Boleh cek stok warna & size Aiko Loose Pants yang ready di Gerai Thamrin 57 hari ini Kak?"
+        "waMessage": "Halo Minki Kienka Semarang! Saya tertarik dengan Aiko Loose Pants. Mau tanya ketersediaan warna apa saja & ukuran apa (S/M/L/XL/XXL) yang ready di Gerai Thamrin 57 hari ini ya Kak."
       },
       {
         "id": "ansaira-family-set",

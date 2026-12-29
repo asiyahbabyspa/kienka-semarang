@@ -132,7 +132,26 @@
   const prodModalSizes = document.getElementById('prodModalSizes');
   const prodModalPrice = document.getElementById('prodModalPrice');
   const prodModalDesc = document.getElementById('prodModalDesc');
+  const prodWaFields = document.getElementById('prodWaFields');
+  const prodColorInput = document.getElementById('prodColorInput');
+  const prodSizeInput = document.getElementById('prodSizeInput');
   const prodModalWa = document.getElementById('prodModalWa');
+
+  let activeModalItemName = '';
+  let activeModalIntent = 'KATALOG';
+
+  function updateProdModalWaHref() {
+    if (!prodModalWa || !activeModalItemName) return;
+    const color = (prodColorInput?.value || '').trim();
+    const size = (prodSizeInput?.value || '').trim();
+    const colorText = color || 'warna apa saja yang ready';
+    const sizeText = size || 'ukuran apa saja yang ready';
+    const msg = `Halo Minki Kienka Semarang! Saya tertarik dengan ${activeModalItemName}.\nMau tanya ketersediaan di Gerai Thamrin 57 hari ini:\n• Warna: ${colorText}\n• Ukuran: ${sizeText}`;
+    prodModalWa.href = buildWaUrl(msg, activeModalIntent);
+  }
+
+  prodColorInput?.addEventListener('input', updateProdModalWaHref);
+  prodSizeInput?.addEventListener('input', updateProdModalWaHref);
 
   const sizeModal = document.getElementById('sizeModal');
   const sizeModalTitle = document.getElementById('sizeModalTitle');
@@ -232,12 +251,19 @@
       const catInfo = catMap[activeCategory];
       if (activeCategory === 'all') {
         sizeBar.hidden = false;
-        sizeBar.innerHTML = `<div class="cat-size-text"><strong>Panduan Size Resmi</strong>Tap kategori untuk melihat info ukuran tiap lini produk.</div><button type="button" class="cat-size-btn" id="btnOpenDefaultSize">Size Chart</button>`;
-        sizeBar.querySelector('#btnOpenDefaultSize')?.addEventListener('click', () => {
+        sizeBar.innerHTML = `<div class="cat-size-text"><strong>Panduan Size Resmi</strong>Pilih kategori atau buka acuan size chart resmi Kienka:</div><div class="cat-size-actions"><button type="button" class="cat-size-btn" id="btnOpenAtasanSize">Atasan</button><button type="button" class="cat-size-btn" id="btnOpenBawahanSize">Bawahan</button></div>`;
+        sizeBar.querySelector('#btnOpenAtasanSize')?.addEventListener('click', () => {
           trackEvent('click', 'size-chart:atasan');
-          if (sizeModalTitle) sizeModalTitle.textContent = 'Panduan Ukuran Atasan (S • M • L)';
-          if (sizeModalDesc) sizeModalDesc.textContent = 'Acuan resmi Meica Tartan Shirt: S (LD 100 cm), M (LD 110 cm), L (LD 120 cm), P. Baju 70 cm, toleransi 1–2 cm.';
+          if (sizeModalTitle) sizeModalTitle.textContent = 'Size Chart • Atasan (S–L)';
+          if (sizeModalDesc) sizeModalDesc.textContent = 'Acuan resmi Meica Tartan Shirt: S (LD 100 cm), M (LD 110 cm), L (LD 120 cm), P. Baju 70 cm, P. Tangan 50 cm, toleransi 1–2 cm.';
           if (sizeModalImg) sizeModalImg.src = './assets/sizechart-atasan.jpg';
+          openModal(sizeModal);
+        });
+        sizeBar.querySelector('#btnOpenBawahanSize')?.addEventListener('click', () => {
+          trackEvent('click', 'size-chart:bawahan');
+          if (sizeModalTitle) sizeModalTitle.textContent = 'Size Chart • Bawahan (S–XXL)';
+          if (sizeModalDesc) sizeModalDesc.textContent = 'Acuan resmi Aiko Pants (Morganth Twill, sedikit melar, P. 102 cm): S (LP 74), M (LP 80), L (LP 86), XL (LP 92), XXL (LP 100).';
+          if (sizeModalImg) sizeModalImg.src = './assets/sizechart-bawahan.jpg';
           openModal(sizeModal);
         });
       } else if (catInfo && (catInfo.sizeInfo || catInfo.sizeChartImage)) {
@@ -264,7 +290,7 @@
       const catName = catInfo ? catInfo.name : 'Koleksi Ini';
       const catDesc = catInfo?.desc ? ` (${catInfo.desc})` : '';
       const waHref = buildWaUrl(
-        `Halo Minki Kienka Semarang! Boleh info pilihan & stok kategori ${catName}${catDesc} yang ready di Gerai Thamrin 57 hari ini ya Kak?`,
+        `Halo Minki Kienka Semarang! Boleh info pilihan kategori ${catName}${catDesc} yang ready di Gerai Thamrin 57 hari ini? Sekalian info Warna apa saja & Ukuran apa yang tersedia ya Kak.`,
         `CAT-${activeCategory.toUpperCase().slice(0, 12)}`
       );
       gridEl.innerHTML = `<div class="cat-empty-box">
@@ -330,12 +356,14 @@
         if (prodModalDesc) {
           prodModalDesc.textContent = prod.summary || 'Stok warna & ukuran di rak Gerai Thamrin 57 diperbarui setiap pagi. Tanyakan ke Minki sebelum berkunjung ya Kak.';
         }
+        if (prodWaFields) prodWaFields.hidden = false;
+        if (prodColorInput) prodColorInput.value = '';
+        if (prodSizeInput) prodSizeInput.value = '';
+        activeModalItemName = prod.name;
+        activeModalIntent = 'KATALOG';
         if (prodModalWa) {
           prodModalWa.dataset.track = `produk-wa:${prod.name}`;
-          prodModalWa.href = buildWaUrl(
-            prod.waMessage || `Halo Minki Kienka Semarang! Saya mau tanya stok & size ${prod.name} yang ready di Gerai Thamrin 57 hari ini ya Kak.`,
-            'KATALOG'
-          );
+          updateProdModalWaHref();
         }
         openModal(prodModal);
       });
@@ -581,9 +609,14 @@
             if (prodModalTitle) prodModalTitle.textContent = item.title;
             if (prodModalPrice) prodModalPrice.hidden = true;
             if (prodModalDesc) prodModalDesc.textContent = 'Stok warna & ukuran di rak Gerai Thamrin 57 diperbarui setiap pagi. Tanyakan langsung ke Minki sebelum berkunjung ya Kak.';
+            if (prodWaFields) prodWaFields.hidden = false;
+            if (prodColorInput) prodColorInput.value = '';
+            if (prodSizeInput) prodSizeInput.value = '';
+            activeModalItemName = item.title;
+            activeModalIntent = 'LOOKBOOK';
             if (prodModalWa) {
               prodModalWa.dataset.track = `lookbook-wa:${item.label}`;
-              prodModalWa.href = buildWaUrl(item.waMessage || `Halo Minki! Saya mau tanya stok ${item.title} di Kienka Semarang ya Kak.`, 'LOOKBOOK');
+              updateProdModalWaHref();
             }
             openModal(prodModal);
           });
