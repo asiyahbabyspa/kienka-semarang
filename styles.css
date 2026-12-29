@@ -1249,20 +1249,125 @@ body {
 }
 
 .look-modal-img-wrap {
+  position: relative;
   width: 100%;
-  max-height: 320px;
+  height: 310px;
   border-radius: 16px;
   overflow: hidden;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   background: #FAF3F6;
+  border: 1px solid rgba(157, 66, 108, 0.12);
 }
 
 .look-modal-img-wrap img {
   width: 100%;
-  height: 300px;
-  object-fit: cover;
-  object-position: center top;
+  height: 100%;
+  object-fit: contain;
   display: block;
+}
+
+.prod-carousel-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prod-carousel-track img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--berry);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(45, 22, 35, 0.18);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.carousel-nav:hover {
+  background: #FFFFFF;
+}
+
+.carousel-nav:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.carousel-nav[hidden] {
+  display: none;
+}
+
+.carousel-prev {
+  left: 8px;
+}
+
+.carousel-next {
+  right: 8px;
+}
+
+.carousel-counter {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  background: rgba(59, 34, 48, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.carousel-counter[hidden] {
+  display: none;
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.carousel-dots[hidden] {
+  display: none;
+}
+
+.carousel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(157, 66, 108, 0.25);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.carousel-dot.is-active {
+  width: 20px;
+  background: var(--berry);
 }
 
 .prod-wa-fields {

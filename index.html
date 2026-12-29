@@ -210,9 +210,15 @@
   <div class="modal-backdrop" id="productModal" hidden role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
     <div class="modal-box look-modal-box">
       <button type="button" class="modal-close" data-close-modal aria-label="Tutup">&times;</button>
-      <div class="look-modal-img-wrap">
-        <img id="prodModalImg" src="" alt="" />
+      <div class="look-modal-img-wrap prod-carousel" id="prodCarousel">
+        <div class="prod-carousel-track" id="prodCarouselTrack">
+          <img id="prodModalImg" src="" alt="" />
+        </div>
+        <button type="button" class="carousel-nav carousel-prev" id="carouselPrev" aria-label="Foto sebelumnya" hidden>&#8249;</button>
+        <button type="button" class="carousel-nav carousel-next" id="carouselNext" aria-label="Foto berikutnya" hidden>&#8250;</button>
+        <span class="carousel-counter" id="carouselCounter" hidden>1 / 1</span>
       </div>
+      <div class="carousel-dots" id="carouselDots" hidden aria-label="Pilih foto produk"></div>
       <div class="prod-modal-badges" id="prodModalBadges"></div>
       <h3 id="prodModalTitle">Koleksi Kienka Semarang</h3>
       <p class="prod-modal-sizes" id="prodModalSizes" hidden></p>

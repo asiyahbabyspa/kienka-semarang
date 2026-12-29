@@ -126,6 +126,12 @@
   const qrModalLink = document.getElementById('qrModalLink');
 
   const prodModal = document.getElementById('productModal');
+  const prodCarousel = document.getElementById('prodCarousel');
+  const prodCarouselTrack = document.getElementById('prodCarouselTrack');
+  const carouselPrev = document.getElementById('carouselPrev');
+  const carouselNext = document.getElementById('carouselNext');
+  const carouselCounter = document.getElementById('carouselCounter');
+  const carouselDots = document.getElementById('carouselDots');
   const prodModalImg = document.getElementById('prodModalImg');
   const prodModalBadges = document.getElementById('prodModalBadges');
   const prodModalTitle = document.getElementById('prodModalTitle');
@@ -136,6 +142,68 @@
   const prodColorInput = document.getElementById('prodColorInput');
   const prodSizeInput = document.getElementById('prodSizeInput');
   const prodModalWa = document.getElementById('prodModalWa');
+
+  let carouselImages = [];
+  let carouselIndex = 0;
+
+  function renderCarouselSlide(idx) {
+    const total = carouselImages.length;
+    if (!total || !prodCarouselTrack) return;
+    carouselIndex = ((idx % total) + total) % total;
+    prodCarouselTrack.style.transform = `translateX(-${carouselIndex * 100}%)`;
+    if (carouselCounter) carouselCounter.textContent = `${carouselIndex + 1} / ${total}`;
+    if (carouselDots) {
+      carouselDots.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === carouselIndex);
+      });
+    }
+  }
+
+  function setupProductCarousel(imgs, altText) {
+    const clean = (Array.isArray(imgs) ? imgs : [])
+      .map((u) => String(u || '').trim())
+      .filter(Boolean);
+    carouselImages = clean.length ? [...new Set(clean)] : ['./assets/gerai-kienka-semarang.jpg'];
+    carouselIndex = 0;
+
+    if (prodCarouselTrack) {
+      prodCarouselTrack.innerHTML = carouselImages
+        .map((src, i) => `<img src="${esc(src)}" alt="${esc(altText)}${carouselImages.length > 1 ? ` — Foto ${i + 1}` : ''}" />`)
+        .join('');
+    }
+    const multi = carouselImages.length > 1;
+    if (carouselPrev) carouselPrev.hidden = !multi;
+    if (carouselNext) carouselNext.hidden = !multi;
+    if (carouselCounter) carouselCounter.hidden = !multi;
+    if (carouselDots) {
+      carouselDots.hidden = !multi;
+      carouselDots.innerHTML = multi
+        ? carouselImages
+            .map((_, i) => `<button type="button" class="carousel-dot ${i === 0 ? 'is-active' : ''}" data-idx="${i}" aria-label="Lihat foto ${i + 1}"></button>`)
+            .join('')
+        : '';
+      carouselDots.querySelectorAll('.carousel-dot').forEach((dot) => {
+        dot.addEventListener('click', () => renderCarouselSlide(Number(dot.dataset.idx)));
+      });
+    }
+    renderCarouselSlide(0);
+  }
+
+  carouselPrev?.addEventListener('click', () => renderCarouselSlide(carouselIndex - 1));
+  carouselNext?.addEventListener('click', () => renderCarouselSlide(carouselIndex + 1));
+
+  // Touch swipe support for product photo carousel
+  let touchStartX = 0;
+  prodCarousel?.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0]?.screenX || 0;
+  }, { passive: true });
+  prodCarousel?.addEventListener('touchend', (e) => {
+    if (carouselImages.length <= 1) return;
+    const dx = (e.changedTouches[0]?.screenX || 0) - touchStartX;
+    if (Math.abs(dx) > 40) {
+      renderCarouselSlide(dx < 0 ? carouselIndex + 1 : carouselIndex - 1);
+    }
+  }, { passive: true });
 
   let activeModalItemName = '';
   let activeModalIntent = 'KATALOG';
@@ -180,6 +248,10 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAllModals();
+    if (prodModal && !prodModal.hidden && carouselImages.length > 1) {
+      if (e.key === 'ArrowRight') renderCarouselSlide(carouselIndex + 1);
+      if (e.key === 'ArrowLeft') renderCarouselSlide(carouselIndex - 1);
+    }
   });
 
   // Share button
@@ -325,10 +397,11 @@
         const catName = catMap[prod.category]?.name || prod.category;
         trackEvent('click', `produk:${prod.name}`);
 
-        if (prodModalImg) {
-          prodModalImg.src = prod.image || './assets/gerai-kienka-semarang.jpg';
-          prodModalImg.alt = prod.name;
-        }
+        const galleryList = [
+          prod.image,
+          ...(Array.isArray(prod.images) ? prod.images : []),
+        ].filter(Boolean);
+        setupProductCarousel(galleryList, prod.name);
         if (prodModalBadges) {
           prodModalBadges.innerHTML = [
             `<span class="kicker-tag tag-rose">${esc(catName)}</span>`,
@@ -601,10 +674,7 @@
             const item = items.find((x) => x.id === btn.dataset.id);
             if (!item) return;
             trackEvent('click', `lookbook:${item.label}`);
-            if (prodModalImg) {
-              prodModalImg.src = item.image;
-              prodModalImg.alt = item.title;
-            }
+            setupProductCarousel([item.image], item.title);
             if (prodModalBadges) prodModalBadges.innerHTML = `<span class="kicker-tag tag-rose">${esc(item.label)}</span>`;
             if (prodModalTitle) prodModalTitle.textContent = item.title;
             if (prodModalPrice) prodModalPrice.hidden = true;

@@ -227,6 +227,12 @@
         "price": "",
         "summary": "Kemeja motif tartan berpadu detail bordir floral berbahan New Cotton Plain Printed (P. baju 70 cm, P. tangan 50 cm, berat 216 gr). Toleransi ukuran 1–2 cm.",
         "image": "./assets/prod-meica-tartan.jpg",
+        "images": [
+          "./assets/prod-meica-tartan.jpg",
+          "./assets/gallery/meica-1.jpg",
+          "./assets/gallery/meica-2.jpg",
+          "./assets/gallery/meica-3.jpg"
+        ],
         "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok warna & size Meica Tartan Shirt yang ready di Gerai Thamrin 57 hari ini ya Kak."
       },
       {
@@ -236,10 +242,16 @@
         "name": "Hyeri Zipper Stripe Shirt",
         "tag": "Favorit",
         "status": "Cek Stok Gerai",
-        "sizes": "Cek Size Ready via WA",
+        "sizes": "S (LD 104) • M (LD 114) • L (LD 120)",
         "price": "",
-        "summary": "Atasan stripe oversize dengan aksen resleting depan dan bordir halus — potongan longgar yang jatuh rapi tanpa terasa ketat.",
+        "summary": "Cotton Stripe Mix Embroidery dengan aksen resleting depan dan bordir halus. P. Baju 60/62/64 cm, P. Tangan 56 cm, L. Ketiak 46/48/50 cm.",
         "image": "./assets/prod-hyeri-zipper.jpg",
+        "images": [
+          "./assets/prod-hyeri-zipper.jpg",
+          "./assets/gallery/hyeri-1.jpg",
+          "./assets/gallery/hyeri-2.jpg",
+          "./assets/gallery/hyeri-3.jpg"
+        ],
         "waMessage": "Halo Minki Kienka Semarang! Apakah Hyeri Zipper Stripe Shirt tersedia hari ini di Gerai Thamrin 57? Boleh info pilihan warna & sizenya Kak."
       },
       {
@@ -249,10 +261,16 @@
         "name": "Levisa Ruffle Embroidery",
         "tag": "New Arrival",
         "status": "Cek Stok Gerai",
-        "sizes": "Cek Size Ready via WA",
+        "sizes": "S (LD 110) • M (LD 120) • L (LD 130)",
         "price": "",
-        "summary": "Kemeja garis vertikal dengan taburan bordir bunga manis — mudah dipadukan dengan celana kantor maupun rok polos.",
+        "summary": "Poly Soft Texture Mix Embroidery motif garis vertikal dengan bordir bunga manis. P. Baju 64/66/68 cm, P. Tangan 64/64/66 cm, L. Ketiak 46/48/50 cm.",
         "image": "./assets/prod-levisa-ruffle.jpg",
+        "images": [
+          "./assets/prod-levisa-ruffle.jpg",
+          "./assets/gallery/levisa-1.jpg",
+          "./assets/gallery/levisa-2.jpg",
+          "./assets/gallery/levisa-3.jpg"
+        ],
         "waMessage": "Halo Minki Kienka Semarang! Boleh cek stok warna & size Levisa Ruffle Embroidery di Gerai Thamrin 57 hari ini Kak?"
       },
       {
@@ -292,6 +310,12 @@
         "price": "",
         "summary": "Celana panjang super soft potongan barrel yang memberi siluet jenjang dan sangat nyaman dicoba langsung di fitting room.",
         "image": "./assets/prod-luna-milktea.jpg",
+        "images": [
+          "./assets/prod-luna-milktea.jpg",
+          "./assets/gallery/luna-1.jpg",
+          "./assets/gallery/luna-2.jpg",
+          "./assets/gallery/luna-3.jpg"
+        ],
         "waMessage": "Halo Minki Kienka Semarang! Saya mau tanya stok & ukuran Luna Barrel Pants warna Milk Tea di Gerai Thamrin 57 hari ini Kak."
       },
       {
@@ -305,6 +329,12 @@
         "price": "",
         "summary": "Warna cokelat espresso yang elegan dan mudah dipadukan untuk kerja maupun hangout — cek jatuhnya langsung di gerai.",
         "image": "./assets/prod-luna-espresso.jpg",
+        "images": [
+          "./assets/prod-luna-espresso.jpg",
+          "./assets/gallery/luna-1.jpg",
+          "./assets/gallery/luna-2.jpg",
+          "./assets/gallery/luna-3.jpg"
+        ],
         "waMessage": "Halo Minki Kienka Semarang! Apakah Luna Barrel Pants warna Espresso ready hari ini di gerai? Boleh info sizenya Kak."
       },
       {
@@ -318,6 +348,12 @@
         "price": "",
         "summary": "Celana panjang potongan loose berbahan Morganth Twill (sedikit melar, berat 495 gr, P. 102 cm). FR 28–32 cm, lingkar paha 68–80 cm.",
         "image": "./assets/prod-aiko-pants.jpg",
+        "images": [
+          "./assets/prod-aiko-pants.jpg",
+          "./assets/gallery/aiko-1.jpg",
+          "./assets/gallery/aiko-2.jpg",
+          "./assets/gallery/aiko-3.jpg"
+        ],
         "waMessage": "Halo Minki Kienka Semarang! Saya tertarik dengan Aiko Loose Pants. Mau tanya ketersediaan warna apa saja & ukuran apa (S/M/L/XL/XXL) yang ready di Gerai Thamrin 57 hari ini ya Kak."
       },
       {
