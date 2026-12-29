@@ -125,6 +125,9 @@ function sanitizeConfig(input, fallback) {
             price: String(prod.price || '').slice(0, 32),
             summary: String(prod.summary || '').slice(0, 280),
             image: String(prod.image || '').slice(0, 500),
+            images: Array.isArray(prod.images)
+              ? [...new Set(prod.images.map((u) => String(u || '').trim().slice(0, 500)).filter(Boolean))].slice(0, 10)
+              : [],
             waMessage: String(prod.waMessage || '').slice(0, 400),
           }))
         : fallback.catalog.products,
